@@ -2,6 +2,8 @@
 // API for the BlackSheep Drive app. Sign-in with the same email code as the website (no passwords).
 //   GET  app-api.php?challenge                         -> "I'm human" puzzle (solved by the app)
 //   POST {action:"send_code", email, pow}              -> emails a 6-digit code
+//   POST {action:"trip_code", email, pow} / {action:"trip_verify", email, code} -> {token}
+//   POST {action:"trip_send", email, token, trip:{title,date,rows,stops}} -> emails a letterhead PDF (nothing stored)
 //   POST {action:"login", email, code, device, [first,last,phone,title,username,consent]}
 //        -> {token}; creates the account in the same step when it doesn't exist yet
 //   Bearer token:
@@ -72,6 +74,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 }
 
 $in = bs_input(); $act = $in['action'] ?? '';
+// trip summaries (no account needed): verify the email once, then email a letterhead PDF of a finished trip
+if (in_array($act, ['trip_code', 'trip_verify', 'trip_send'], true)) { require_once __DIR__ . '/trip-summary.php'; bs_trip_api($act, $in); }
 if ($act === 'send_code' || $act === 'login') {
   $email = strtolower(bs_clean($in['email'] ?? '', 120));
   if (!filter_var($email, FILTER_VALIDATE_EMAIL)) bs_json(['error' => 'Please enter a valid email address.'], 422);
