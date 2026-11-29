@@ -62,3 +62,6 @@
   .bsedit:not(.min) .bse-s{display:none}.bsedit.min{left:auto;right:14px}.bse-x{top:8px;right:8px}}
 @media (prefers-reduced-motion:reduce){.bsedit,.bse-s li{animation:none;opacity:1;transform:none}.bsedit::before,.bse-dot{animation:none}.figure{transition:none}}
 .fx-shade{display:none!important}
+
+.bse-ai{margin:0 0 12px;font:600 14px/1.4 Manrope,Inter,sans-serif;color:#B9BDC4;letter-spacing:.02em}
+@media (max-width:820px){.bse-ai{font-size:13px;margin-bottom:8px}}
