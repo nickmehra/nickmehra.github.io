@@ -165,6 +165,9 @@
     document.body.appendChild(dock);document.body.classList.add('bss-has-dock');
 
     paintBtn();
+    /* let the nav's "More" overflow re-measure now that the mood, action and Menu buttons share the bar */
+    function refit(){try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+    refit(); setTimeout(refit,300); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(refit); addEventListener('load',refit);
 
     /* service tiles get Studio-style icons */
     if(!NM){var map=[[/photo/i,'cam'],[/video/i,'play'],[/drone/i,'nav'],[/plan|tour/i,'grid'],[/event/i,'star'],[/dealer/i,'work']];
