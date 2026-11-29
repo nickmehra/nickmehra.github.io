@@ -53,9 +53,9 @@ function bs_trip_pdf($t, $sig = '', $url = '') {
   $txt(48, $y, 16, bs_clean($t['title'] ?? 'Your trip', 90), 'F2'); $y -= 26;
   foreach ((is_array($t['rows'] ?? null) ? $t['rows'] : []) as $r) {
     if (!is_array($r) || count($r) < 2) continue;
-    $room(24);
+    $room(21);
     $txt(48, $y, 8.5, strtoupper(bs_clean($r[0], 40)), 'F2', '0.6 0.07 0.1');
-    $txt(200, $y, 11, bs_clean($r[1], 90)); $y -= 8; $line(48, $y, $W - 48); $y -= 16;
+    $txt(200, $y, 11, bs_clean($r[1], 90)); $y -= 7; $line(48, $y, $W - 48); $y -= 14;
   }
   $stops = is_array($t['stops'] ?? null) ? $t['stops'] : [];
   if ($stops) {
