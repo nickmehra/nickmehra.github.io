@@ -188,3 +188,17 @@ body,header,.nav,main,section,footer{transition:background-color 1.5s ease,color
 }
 @media (max-width:340px){.bss-tools .bss-menu-btn{padding:0 13px!important}.bss-tools .bss-menu-btn .bss-mt{display:none}}
 @media (prefers-reduced-motion:reduce){.bss-panel,.bss-pop,.bss-note,.bss-amb,.bss-stars{transition:none!important;animation:none!important}}
+
+/* "More" overflow button inside the suite bar: dark pill, readable on every mood (fix Nov 29) */
+:root.bss-on header .bar .nm-more-btn{position:static!important;margin:0!important;height:46px;padding:0 16px!important;border-radius:999px!important;border:0!important;
+  background:rgba(255,255,255,.07)!important;color:#EEF0F2!important;opacity:1!important;box-shadow:inset 0 0 0 1px var(--bss-hair,rgba(217,188,140,.22))!important;
+  font:600 16px/1 Manrope,Inter,system-ui,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important;display:flex!important;align-items:center;gap:8px}
+:root.bss-on header .bar .nm-more-btn:hover,:root.bss-on header .bar .nm-more.open .nm-more-btn{background:rgba(255,255,255,.13)!important}
+:root.bss-on header .bar .nm-more-btn span{font-size:12px!important;color:var(--bss-acc,#E3C08A)}
+:root.bss-on header .bar .nm-more-menu{background:linear-gradient(180deg,var(--bss-raise,#1f2024),var(--bss-surf,#151619))!important;border:0!important;border-radius:20px!important;padding:10px!important;min-width:220px;
+  box-shadow:inset 0 0 0 1px var(--bss-hair,rgba(217,188,140,.22)),0 30px 60px -20px #000!important}
+:root.bss-on header .bar .nm-more-menu a{font:600 17px Manrope,Inter,system-ui,sans-serif!important;letter-spacing:.04em!important;text-transform:none!important;padding:12px 14px!important;border-radius:12px!important;color:#EEF0F2!important}
+:root.bss-on header .bar > .brand,:root.bss-on header .bar > .mark{order:0!important}
+:root.bss-on header .bar > nav{order:1!important;width:auto!important;flex-basis:auto!important}
+:root.bss-on header .bar > .bss-tools{order:2!important}
+@media (min-width:821px) and (max-width:1100px){.bss-tools .bss-mood .bss-ml{display:none}.bss-tools .bss-mood{width:52px!important;padding:0 7px!important;justify-content:center}}
