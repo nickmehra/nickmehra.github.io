@@ -6,9 +6,9 @@
   var NM=/nickmehra/.test(host)||(!/blacksheep/.test(host)&&!!document.querySelector('meta[name="bss-site"][content="nm"]'));
   root.classList.add('bss-on', NM?'bss-nm':'bss-bs');
   var THEME_KEY=NM?'nm-theme':'bs-theme';
-  var SW={dawn:'linear-gradient(160deg,#b296d2,#db99a2 45%,#f0ad7f)',day:'linear-gradient(160deg,#b0e0f8,#5e8fb0 55%,#e7d6b3)',
-    golden:'linear-gradient(160deg,#cb5790,#e4896a 45%,#fca942)',night:'linear-gradient(160deg,#16233f,#4b4d8b 50%,#359792)',
-    light:'linear-gradient(160deg,#ffffff,#efe9de 55%,#d8cfbf)'};
+  var SW={dawn:'radial-gradient(circle at 30% 25%,#f6dcc9,#c99aa6 45%,#3a2532 100%)',day:'radial-gradient(circle at 30% 25%,#eef4fa,#8fb0cc 45%,#1c2733 100%)',
+    golden:'radial-gradient(circle at 30% 25%,#fbe6c0,#d49a58 45%,#3b2414 100%)',night:'radial-gradient(circle at 30% 25%,#dfe6f6,#5b6aa8 40%,#0c1224 100%)',
+    light:'radial-gradient(circle at 30% 25%,#ffffff,#efe7d8 55%,#bfb29a 100%)'};
   var NAMES={auto:'Auto',dawn:'Dawn',day:'Day',golden:'Golden hour',night:'Night',light:'Light'};
   function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -30,7 +30,7 @@
     if(m==='light'){root.removeAttribute('data-mood');root.setAttribute('data-theme','light');set(THEME_KEY,'light');}
     else{root.setAttribute('data-mood',m);root.setAttribute('data-theme','dark');set(THEME_KEY,'dark');}
     if(window.__theme3d){try{window.__theme3d(m!=='light')}catch(e){}}
-    var meta=document.querySelector('meta[name="theme-color"]'); if(meta)meta.setAttribute('content',m==='light'?'#F5F5F2':({dawn:'#351e29',day:'#1c2f3c',golden:'#2b190c',night:'#091129'})[m]);
+    var meta=document.querySelector('meta[name="theme-color"]'); if(meta)meta.setAttribute('content',m==='light'?'#F5F5F2':({dawn:'#18121a',day:'#131a21',golden:'#15100c',night:'#080c18'})[m]);
     paintBtn();
   }
   apply();
@@ -134,15 +134,15 @@
     var tools=document.createElement('div');tools.className='bss-tools';
     tools.innerHTML='<button class="bss-mood" type="button" aria-haspopup="true"><span class="bss-sw"></span><span class="bss-ml"></span></button>'+
       '<a class="bss-pill bss-top" href="'+CFG.pill.h+'">'+esc(CFG.pill.t)+'</a>'+
-      '<button class="bss-menu-btn" type="button" aria-haspopup="dialog"><b>☰</b> Menu <span class="bss-badge"></span></button>';
+      '<button class="bss-menu-btn" type="button" aria-haspopup="dialog" aria-label="Open menu"><b>☰</b><span class="bss-mt"> Menu</span><span class="bss-badge"></span></button>';
     if(bar){var old=bar.querySelector('.theme-switch,#theme'); bar.appendChild(tools);}
     else{tools.style.cssText='position:fixed;top:14px;right:14px;z-index:7000';document.body.appendChild(tools)}
     moodBtn=tools.querySelector('.bss-mood');
 
     pop=document.createElement('div');pop.className='bss-pop';pop.setAttribute('role','menu');
     pop.innerHTML='<h6>Colour mood</h6>'+['auto','day','golden','night','light'].map(function(k){
-      var sub={auto:'Follows the time of day',day:'Clear slate-blue',golden:'Warm late-day glow',night:'Indigo, moonlight, stars',light:'The classic light pages'}[k];
-      return '<button type="button" role="menuitemradio" data-m="'+k+'"><span class="bss-sw" style="background:'+(k==='auto'?'conic-gradient(#b0e0f8,#fca942,#4b4d8b,#b0e0f8)':SW[k])+'"></span><span>'+NAMES[k]+'<small>'+sub+'</small></span></button>'}).join('');
+      var sub={auto:'Follows the time of day',day:'Platinum and pale sky',golden:'Cognac and amber light',night:'Midnight sapphire, moonlight',light:'The classic light pages'}[k];
+      return '<button type="button" role="menuitemradio" data-m="'+k+'"><span class="bss-sw" style="background:'+(k==='auto'?'conic-gradient(from 200deg,#8fb0cc,#d49a58,#c99aa6,#5b6aa8,#8fb0cc)':SW[k])+'"></span><span>'+NAMES[k]+'<small>'+sub+'</small></span></button>'}).join('');
     document.body.appendChild(pop);
     pop.addEventListener('click',function(e){var b=e.target.closest('button[data-m]');if(!b)return;MODE=b.dataset.m;set('bss-mood',MODE);apply();togglePop(false)});
     moodBtn.addEventListener('click',function(e){e.stopPropagation();togglePop()});
@@ -161,9 +161,8 @@
     var path=location.pathname.replace(/index\.html$/,'');
     var dock=document.createElement('nav');dock.className='bss-dock';dock.setAttribute('aria-label','Quick links');
     dock.innerHTML=CFG.dock.map(function(d){var on=(d.h===path&&!location.hash)||(d.h.indexOf('#')<0&&d.h!=='/'&&path.indexOf(d.h)===0);
-      return '<a href="'+d.h+'"'+(on?' class="on" aria-current="page"':'')+'>'+svg(d.i)+d.t+'</a>'}).join('')+'<button type="button" class="m">'+svg('menu')+'Menu</button>';
+      return '<a href="'+d.h+'"'+(on?' class="on" aria-current="page"':'')+'>'+svg(d.i)+d.t+'</a>'}).join('')+'';
     document.body.appendChild(dock);document.body.classList.add('bss-has-dock');
-    dock.querySelector('.m').onclick=function(){openPanel()};
 
     paintBtn();
 
