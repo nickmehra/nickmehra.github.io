@@ -34,11 +34,11 @@
   --veil:color-mix(in srgb,var(--bss-bg) 70%,transparent)!important;--fg:#F1EEE8!important;--muted:#C4C7CD!important}
 :root.bss-nm[data-mood][data-theme="dark"]{--bg2:var(--bss-surf)!important;--card:var(--bss-surf)!important;--ink:#F4F2EE!important;--mute:#B9BCC4!important}
 :root[data-mood][data-theme="dark"] body{background:var(--bss-bg)}
-.bss-amb{position:fixed;inset:0;z-index:1;pointer-events:none;background:var(--bss-amb);opacity:0;transition:opacity 1.5s ease}
+.bss-amb{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bss-amb);opacity:0;transition:opacity 1.5s ease}
 .bss-amb::before{content:"";position:absolute;inset:0;background:radial-gradient(140% 100% at 50% 40%,transparent 60%,rgba(0,0,0,.32) 100%)}
 .bss-amb::after{content:"";position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 :root[data-mood][data-theme="dark"] .bss-amb{opacity:1}
-.bss-stars{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.5s;
+.bss-stars{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.5s;
   background-image:radial-gradient(1.4px 1.4px at 12% 18%,#ffffff90,transparent),radial-gradient(1px 1px at 22% 8%,#ffffffa0,transparent),radial-gradient(1.2px 1.2px at 35% 22%,#ffffff70,transparent),radial-gradient(1px 1px at 48% 6%,#ffffff90,transparent),radial-gradient(1.4px 1.4px at 66% 14%,#ffffff80,transparent),radial-gradient(1px 1px at 78% 26%,#ffffffa0,transparent),radial-gradient(1.2px 1.2px at 88% 10%,#ffffff70,transparent),radial-gradient(1px 1px at 94% 30%,#ffffff90,transparent),radial-gradient(1px 1px at 6% 34%,#ffffff80,transparent),radial-gradient(1px 1px at 57% 31%,#ffffff60,transparent)}
 :root[data-mood="night"][data-theme="dark"] .bss-stars{opacity:.7}
 body,header,.nav,main,section,footer{transition:background-color 1.5s ease,color .5s}
