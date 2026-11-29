@@ -31,6 +31,6 @@ td{padding:12px 16px;border-bottom:1px solid #22252c;vertical-align:top}td:first
 <?php foreach ($t['rows'] as $r): ?><tr><td><?= $e($r[0] ?? '') ?></td><td><?= $e($r[1] ?? '') ?></td></tr><?php endforeach; ?>
 </table>
 <?php if (!empty($t['stops'])): ?><table class="s"><?php foreach ($t['stops'] as $s): ?><tr><td><?= $e($s[0] ?? '') ?></td><td><?= $e($s[1] ?? '') ?><br><span style="color:#9aa0aa;font-size:15px"><?= $e($s[2] ?? '') ?></span></td></tr><?php endforeach; ?></table><?php endif; ?>
-<p class="m">Mileage is measured by the phone's GPS along the roads driven. Fuel and battery figures are estimates.</p>
+<p class="m">Mileage is measured by the phone's GPS along the roads driven and can differ from a vehicle odometer. Fuel and battery figures are estimates. The trip purpose is entered by the driver. This check confirms only that the figures haven't changed since the summary was issued, not that they are accurate. It is not tax, legal or accounting advice.</p>
 <?php endif; ?>
 </div></body></html>
