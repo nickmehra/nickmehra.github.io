@@ -23,8 +23,10 @@ function bs_trip_code_send($email) {
   $code = (string)random_int(100000, 999999);
   bs_jwrite(bs_code_file($email), ['h' => hash_hmac('sha256', $code, bs_secret() . '|code|' . $email), 'exp' => time() + BS_CODE_TTL, 'tries' => 0]);
   $inner = '<p>Your BlackSheep Drive verification code is:</p><p style="font:600 34px/1.2 Georgia,serif;letter-spacing:.3em;margin:18px 0">' . $code . '</p>'
-    . '<p>Enter it in the app to receive your trip summaries by email. It works once and expires in 15 minutes. If you didn\'t ask for it, you can ignore this email.</p>';
-  return bs_mail($email, "Your BlackSheep Drive code: $code", bs_email_shell('Verify your email', $inner), "Your BlackSheep Drive code is $code. It expires in 15 minutes.\n");
+    . '<p>Enter it in the app to receive your trip summaries by email. It works once and expires in 15 minutes.</p>'
+    . '<p><b>This is a one-time check.</b> Once this address is confirmed, the app remembers it on your phone and sends every trip summary you ask for to this address, until you change it in the app under Settings &gt; Trip summary. You won\'t need a code again for this address.</p>'
+    . '<p>If you didn\'t ask for it, you can ignore this email.</p>';
+  return bs_mail($email, "Your BlackSheep Drive code: $code", bs_email_shell('Verify your email', $inner), "Your BlackSheep Drive code is $code. It expires in 15 minutes. This is a one-time check: once confirmed, the app remembers this address on your phone and sends your trip summaries here until you change it in Settings > Trip summary.\n");
 }
 
 /** $t = ['title' => 'To ...', 'date' => '...', 'rows' => [[label, value], ...], 'stops' => [[time, name, detail], ...]] */
