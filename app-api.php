@@ -13,7 +13,7 @@
 //   GET  ?admin                                        -> bookings for the next 14 days across clients
 //   POST {action:"confirm", ref, start}                -> set the confirmed start time (unix seconds)
 //   POST {action:"checkin", ref}                       -> "A BlackSheep Media Operator has arrived": push + email
-//   POST {action:"checkout", ref}                      -> "visit finished": push + email; live position deleted
+//   POST {action:"checkout", ref, [note]}              -> "visit finished": push + email (with the operator's note, if any); live position deleted
 //   POST {action:"enroute", ref, [eta]}                -> representative started navigating: "on the way" alert to the client
 //   POST {action:"location", ref, lat, lon, heading, speed, [eta]} -> live position for that one booking (only while shared);
 //        the client sees it only from ~15 minutes before arrival (eta <= 900 s, or once it's within 15 min by time)
@@ -149,10 +149,16 @@ if ($act === 'confirm' || $act === 'checkin' || $act === 'checkout' || $act === 
     bs_json(['ok' => true]);
   }
   if ($act === 'checkout') {
-    $c['bookings'][$ref]['left_at'] = time(); unset($c['bookings'][$ref]['op_loc']); bs_acc_save($c);   // live position deleted at check-out
-    $sent = bs_push($c, 'Visit finished', "$who has finished and left $addr.", ['type' => 'left', 'ref' => $ref, 'operator' => $nm]);
-    bs_mail($c['email'], 'Visit finished', bs_email_shell('Visit finished', '<p>Hi ' . htmlspecialchars($c['first']) . ', ' . htmlspecialchars($whoL) . ' has finished and left <b>' . htmlspecialchars($addr) . '</b> (booking ' . htmlspecialchars($ref) . '). Thank you!</p>'),
-      "Hi {$c['first']}, $whoL has finished and left $addr (booking $ref). Thank you!\n");
+    // optional note from the operator about the visit (Day route "clear stop" message), plain text, max 1000 chars
+    $note = isset($in['note']) ? trim(mb_substr(strip_tags((string)$in['note']), 0, 1000)) : '';
+    $c['bookings'][$ref]['left_at'] = time(); unset($c['bookings'][$ref]['op_loc']);   // live position deleted at check-out
+    if ($note !== '') $c['bookings'][$ref]['left_note'] = $note;
+    bs_acc_save($c);
+    $pushText = "$who has finished and left $addr." . ($note !== '' ? ' Note: ' . mb_substr($note, 0, 140) . (mb_strlen($note) > 140 ? '…' : '') : '');
+    $sent = bs_push($c, 'Visit finished', $pushText, ['type' => 'left', 'ref' => $ref, 'operator' => $nm]);
+    $noteHtml = $note !== '' ? '<p><b>Note from the visit:</b><br>' . nl2br(htmlspecialchars($note)) . '</p>' : '';
+    bs_mail($c['email'], 'Visit finished', bs_email_shell('Visit finished', '<p>Hi ' . htmlspecialchars($c['first']) . ', ' . htmlspecialchars($whoL) . ' has finished and left <b>' . htmlspecialchars($addr) . '</b> (booking ' . htmlspecialchars($ref) . '). Thank you!</p>' . $noteHtml),
+      "Hi {$c['first']}, $whoL has finished and left $addr (booking $ref). Thank you!\n" . ($note !== '' ? "\nNote from the visit:\n$note\n" : ''));
     bs_json(['ok' => true, 'pushed' => $sent]);
   }
   $c['bookings'][$ref]['arrived_at'] = time(); bs_acc_save($c);
