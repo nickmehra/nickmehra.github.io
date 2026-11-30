@@ -28,13 +28,19 @@ function bs_pow_ok($p) {
 /* ---------- one-time email code ---------- */
 function bs_code_file($email) { $d = bs_dir() . '/codes'; if (!is_dir($d)) @mkdir($d, 0750, true); return $d . '/' . hash('sha256', 'c|' . $email) . '.json'; }
 function bs_codes_gc() { foreach (glob(bs_dir() . '/codes/*.json') ?: [] as $f) { $c = bs_jread($f); if (!$c || ($c['exp'] ?? 0) < time()) @unlink($f); } }
-function bs_code_send($email) {
+/* the email names the code after what it's for, so a sign-in code for the app is never called a "booking code" (Nov 30 2026) */
+function bs_code_send($email, $purpose = 'booking') {
   bs_codes_gc();
   $code = (string)random_int(100000, 999999);
   bs_jwrite(bs_code_file($email), ['h' => hash_hmac('sha256', $code, bs_secret() . '|code|' . $email), 'exp' => time() + BS_CODE_TTL, 'tries' => 0]);
-  $inner = '<p>Your BlackSheep booking code is:</p><p style="font:600 34px/1.2 Georgia,serif;letter-spacing:.3em;margin:18px 0">' . $code . '</p>'
-    . '<p>Enter it on the booking page to continue. It works once and expires in 15 minutes. If you didn\'t ask for it, you can ignore this email.</p>';
-  return bs_mail($email, "Your BlackSheep booking code: $code", bs_email_shell('Your booking code', $inner), "Your BlackSheep booking code is $code. It expires in 15 minutes.\n");
+  if ($purpose === 'nav') {
+    $name = 'BlackSheep Nav sign-in code'; $where = 'Enter it in the BlackSheep Nav app to sign in or create your account.';
+  } else {
+    $name = 'BlackSheep booking code'; $where = 'Enter it on the booking page to continue.';
+  }
+  $inner = '<p>Your ' . $name . ' is:</p><p style="font:600 34px/1.2 Georgia,serif;letter-spacing:.3em;margin:18px 0">' . $code . '</p>'
+    . '<p>' . $where . ' It works once and expires in 15 minutes. If you didn\'t ask for it, you can ignore this email.</p>';
+  return bs_mail($email, "Your $name: $code", bs_email_shell('Your ' . preg_replace('~^BlackSheep ~', '', $name), $inner), "Your $name is $code. It expires in 15 minutes.\n");
 }
 function bs_code_check($email, $code) {
   $f = bs_code_file($email); $c = bs_jread($f);
