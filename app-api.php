@@ -84,7 +84,7 @@ if ($act === 'send_code' || $act === 'login') {
     if (!bs_pow_ok($in['pow'] ?? null)) bs_json(['error' => 'Please try again.'], 422);
     if (!bs_rate_ok('codes', 60, 3600)) bs_json(['error' => 'Too many codes requested right now.'], 429);
     if (is_file(bs_code_file($email)) && filemtime(bs_code_file($email)) > time() - 45) bs_json(['error' => 'A code was just sent. Please wait a minute.'], 429);
-    if (!bs_code_send($email, 'nav')) bs_json(['error' => 'We could not send the code.'], 500);
+    if (!bs_code_send($email, ($in['app'] ?? '') === 'studio' ? 'studio' : 'nav')) bs_json(['error' => 'We could not send the code.'], 500);
     bs_json(['ok' => true, 'exists' => bs_acc_load($email) !== null]);
   }
   $a = bs_acc_load($email);

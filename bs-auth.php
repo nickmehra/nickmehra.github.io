@@ -33,7 +33,9 @@ function bs_code_send($email, $purpose = 'booking') {
   bs_codes_gc();
   $code = (string)random_int(100000, 999999);
   bs_jwrite(bs_code_file($email), ['h' => hash_hmac('sha256', $code, bs_secret() . '|code|' . $email), 'exp' => time() + BS_CODE_TTL, 'tries' => 0]);
-  if ($purpose === 'nav') {
+  if ($purpose === 'studio') {
+    $name = 'BlackSheep Studio sign-in code'; $where = 'Enter it in the BlackSheep Studio app to sign in or create your account.';
+  } elseif ($purpose === 'nav') {
     $name = 'BlackSheep Nav sign-in code'; $where = 'Enter it in the BlackSheep Nav app to sign in or create your account.';
   } else {
     $name = 'BlackSheep booking code'; $where = 'Enter it on the booking page to continue.';
