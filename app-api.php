@@ -1,5 +1,5 @@
 <?php
-// API for the BlackSheep Drive app. Sign-in with the same email code as the website (no passwords).
+// API for the BlackSheep Nav app. Sign-in with the same email code as the website (no passwords).
 //   GET  app-api.php?challenge                         -> "I'm human" puzzle (solved by the app)
 //   POST {action:"send_code", email, pow}              -> emails a 6-digit code
 //   POST {action:"trip_code", email, pow} / {action:"trip_verify", email, code} -> {token}
@@ -134,7 +134,7 @@ if ($act === 'confirm' || $act === 'checkin' || $act === 'checkout' || $act === 
     $at = '';
     if ($eta) { $d = new DateTime('@' . (time() + $eta * 60)); $d->setTimezone(new DateTimeZone('America/Toronto')); $at = $d->format('g:i A'); }
     $msg = $who . ' is on the way to ' . $addr . '.' . ($eta ? " Estimated arrival: about $eta min (around $at)." : '')
-      . ' You can follow them live on the map in BlackSheep Drive about 15 minutes before they arrive.';
+      . ' You can follow them live on the map in BlackSheep Nav about 15 minutes before they arrive.';
     $sent = bs_push($c, 'On the way', $msg, ['type' => 'enroute', 'ref' => $ref, 'operator' => $nm]);
     bs_mail($c['email'], 'Your BlackSheep Media Operator is on the way', bs_email_shell('On the way', '<p>Hi ' . htmlspecialchars($c['first']) . ', ' . htmlspecialchars($msg) . '</p>'), "Hi {$c['first']}, $msg\n");
     bs_json(['ok' => true, 'pushed' => $sent]);
@@ -150,7 +150,7 @@ if ($act === 'confirm' || $act === 'checkin' || $act === 'checkout' || $act === 
     // the moment the live view opens (about 15 minutes out), the client gets one alert
     $wasNear = $prev && isset($prev['eta']) && $prev['eta'] <= 900;
     if ($eta !== null && $eta <= 900 && !$wasNear && empty($c['bookings'][$ref]['arrived_at']))
-      bs_push($c, 'About 15 minutes away', $who . ' is about 15 minutes away. Their live location is now visible on your map in BlackSheep Drive.', ['type' => 'near', 'ref' => $ref, 'operator' => $nm]);
+      bs_push($c, 'About 15 minutes away', $who . ' is about 15 minutes away. Their live location is now visible on your map in BlackSheep Nav.', ['type' => 'near', 'ref' => $ref, 'operator' => $nm]);
     bs_json(['ok' => true]);
   }
   if ($act === 'checkout') {
