@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trusted friend invite | BlackSheep Nav</title><meta name="robots" content="noindex">
+<style>
+body{margin:0;background:#0A0B0D;color:#EDEBE5;font:19px/1.55 Arial,sans-serif}
+.w{max-width:620px;margin:0 auto;padding:34px 22px 60px}
+.k{font:600 13px/1 Arial,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#B3121B}
+h1{font:normal 32px/1.2 Georgia,serif;margin:12px 0 16px}
+.code{display:inline-block;font:700 30px/1 monospace;letter-spacing:.2em;background:#121419;border:1px solid #2a2d33;border-radius:14px;padding:16px 20px;margin:8px 0 18px}
+.btn{display:block;text-align:center;background:#B3121B;color:#fff;text-decoration:none;font-weight:700;font-size:20px;border-radius:16px;padding:18px;margin:18px 0}
+ol{padding-left:22px}li{margin:8px 0}.m{color:#9aa0aa;font-size:15px}
+</style></head><body><div class="w">
+<div class="k">BlackSheep Nav</div>
+<h1>You've been invited as a trusted friend</h1>
+<p>A friend wants you to be able to follow their trips in BlackSheep Nav: their live position, a pin every kilometre, an update every 10 km and when they arrive, and a trip summary at the end.</p>
+<p>You approve once. After that you can follow whenever they choose to share a trip, and you can stop any time.</p>
+<a class="btn" id="open" href="#">Open in BlackSheep Nav</a>
+<p>Or open BlackSheep Nav yourself and enter this code under <b>Menu, your profile, Trusted friends</b>:</p>
+<div class="code" id="c">&nbsp;</div>
+<ol><li>You need BlackSheep Nav and a free BlackSheep account.</li><li>Sign in, then approve the invite.</li></ol>
+<p class="m">Nothing is shared with you until you approve, and your friend decides which trips to share.</p>
+</div><script>
+{const c=(new URLSearchParams(location.search).get('c')||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,8);
+document.getElementById('c').textContent=c||'No code in this link';
+document.getElementById('open').href='intent://blacksheepdigitalworks.ca/friend/?c='+c+'#Intent;scheme=https;package=ca.blacksheep.drive;end';}
+</script></body></html>

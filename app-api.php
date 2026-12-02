@@ -106,6 +106,34 @@ if ($act === 'send_code' || $act === 'login') {
 }
 
 [$a, $k] = bs_dev_auth(); if (!$a) bs_json(['error' => 'Please sign in again.'], 401);
+// ---- BlackSheep Nav profile and settings backup (Dec 1 2026): username, display picture and the app's settings,
+// kept with the account so a reinstall comes back exactly as the user had it ----
+if ($act === 'nav_get') bs_json(['ok' => true, 'nav' => $a['nav'] ?? (object)[]]);
+// the trial ended without upgrading: the BlackSheep Nav profile is deleted (the shared booking account itself stays)
+if ($act === 'nav_clear') { unset($a['nav']); bs_acc_save($a); bs_json(['ok' => true]); }
+// Trusted friends and Follow me (Dec 1 2026)
+if (in_array($act, ['friends_list', 'friend_invite', 'friend_peek', 'friend_accept', 'friend_remove', 'unfollow', 'follow_start', 'follow_update', 'follow_end', 'follow_watch', 'follow_pdf'], true)) {
+  require_once __DIR__ . '/follow.php'; bs_follow_api($act, $in, $a, $k);
+}
+if ($act === 'nav_set') {
+  $n = $a['nav'] ?? [];
+  if (isset($in['username'])) $n['username'] = mb_substr(trim(strip_tags((string)$in['username'])), 0, 40);
+  if (isset($in['avatar'])) $n['avatar'] = preg_replace('/[^a-z0-9_]/', '', (string)$in['avatar']);
+  if (isset($in['photo'])) { $ph = (string)$in['photo']; if (strlen($ph) > 280000) bs_json(['error' => 'That picture is too large.'], 413); $n['photo'] = $ph; }
+  if (isset($in['settings'])) { $st = (string)$in['settings']; if (strlen($st) > 120000) bs_json(['error' => 'Settings are too large to back up.'], 413); $n['settings'] = $st; }
+  $n['updated'] = time(); $a['nav'] = $n; bs_acc_save($a); bs_json(['ok' => true]);
+}
+// ---- trial (Dec 1 2026): one 7 day trial per email every 90 days. Only the email's hash and the trial start are kept,
+// and that record is deleted once it is 90 days old ----
+if ($act === 'trial_status' || $act === 'trial_start') {
+  $d = bs_dir() . '/trials'; if (!is_dir($d)) @mkdir($d, 0750, true);
+  foreach (glob("$d/*.json") ?: [] as $f) if (filemtime($f) < time() - 90 * 86400) @unlink($f);
+  $file = $d . '/' . hash('sha256', 't|' . strtolower($a['email'] ?? '')) . '.json';
+  $t = is_file($file) ? json_decode(file_get_contents($file), true) : null;
+  if ($act === 'trial_start' && !$t) { $t = ['start' => time()]; bs_jwrite($file, $t); }
+  $start = $t['start'] ?? 0;
+  bs_json(['ok' => true, 'start' => $start, 'ends' => $start ? $start + 7 * 86400 : 0, 'eligible' => !$t, 'next' => $start ? $start + 90 * 86400 : 0]);
+}
 if ($act === 'push') { $a['devices'][$k]['fcm'] = bs_clean($in['fcm'] ?? '', 300); bs_acc_save($a); bs_json(['ok' => true]); }
 if ($act === 'signout') { array_splice($a['devices'], $k, 1); bs_acc_save($a); bs_json(['ok' => true]); }
 if ($act === 'staff_add' || $act === 'staff_remove') {
