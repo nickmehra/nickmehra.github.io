@@ -10,7 +10,12 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'follow.php') { http_respons
 function fl_dir($s) { $d = bs_dir() . '/follow/' . $s; if (!is_dir($d)) @mkdir($d, 0750, true); return $d; }
 function fl_trip_file($ownerId) { return fl_dir('trips') . '/' . preg_replace('~[^a-f0-9]~', '', $ownerId) . '.json'; }
 function fl_first($a) { $f = trim((string)($a['first'] ?? '')); return $f !== '' ? mb_substr($f, 0, 30) : 'Your friend'; }
+function fl_chat_file($x, $y) { $p = [$x, $y]; sort($p); return fl_dir('chats') . '/' . hash('sha256', implode('|', $p)) . '.json'; }
+function fl_is_friend($a, $peer) { if ($peer === '') return false; foreach ($a['friends'] ?? [] as $f) if (($f['follower'] ?? '') === $peer && ($f['status'] ?? '') === 'ok') return true; return !empty($a['following'][$peer]); }
+function fl_unread($me, $peer) { if ($peer === '') return 0; $c = bs_jread(fl_chat_file($me, $peer)); if (!$c) return 0; $seen = (int)($c['seen'][$me] ?? 0); $n = 0;
+  foreach ($c['m'] ?? [] as $m) if ($m['f'] !== $me && $m['t'] > $seen) $n++; return $n; }
 function fl_housekeeping() {
+  foreach (glob(fl_dir('chats') . '/*.json') ?: [] as $f) if (filemtime($f) < time() - 30 * 86400) @unlink($f);
   foreach (glob(fl_dir('trips') . '/*.json') ?: [] as $f) if (filemtime($f) < time() - 7 * 86400) @unlink($f);
   foreach (glob(fl_dir('invites') . '/*.json') ?: [] as $f) if (filemtime($f) < time() - 14 * 86400) @unlink($f);
   foreach (glob(fl_dir('maps') . '/*.json') ?: [] as $f) if (filemtime($f) < time() - 7 * 86400) @unlink($f);
@@ -22,7 +27,7 @@ function bs_follow_api($act, $in, $a, $k) {
 
   if ($act === 'friends_list') {
     $out = [];
-    foreach ($a['friends'] ?? [] as $fid => $f) $out[] = ['id' => $fid, 'name' => $f['name'] ?? '', 'status' => $f['status'] ?? 'pending', 'type' => $f['type'] ?? 'app', 'email' => $f['email'] ?? ''];
+    foreach ($a['friends'] ?? [] as $fid => $f) $out[] = ['id' => $fid, 'name' => $f['name'] ?? '', 'status' => $f['status'] ?? 'pending', 'type' => $f['type'] ?? 'app', 'email' => $f['email'] ?? '', 'peer' => $f['follower'] ?? '', 'unread' => fl_unread($me, $f['follower'] ?? '')];
     $fol = [];
     foreach ($a['following'] ?? [] as $oid => $f) {
       $t = bs_jread(fl_trip_file($oid));
@@ -64,6 +69,11 @@ function bs_follow_api($act, $in, $a, $k) {
     $owner['friends'][$inv['fid']] = array_merge($owner['friends'][$inv['fid']], ['status' => 'ok', 'follower' => $me, 'code' => '', 'approved' => time()]);
     bs_acc_save($owner);
     $a['following'][$inv['owner']] = ['name' => fl_first($owner), 't' => time()];
+    // friends both ways (Dec 1 2026): the one who approves gets the inviter as a trusted friend too, so either can share
+    // a trip, watch the other live when they choose to share, and message each other in the app
+    $have = false; foreach ($a['friends'] ?? [] as $f0) if (($f0['follower'] ?? '') === $inv['owner']) $have = true;
+    if (!$have) $a['friends'][bin2hex(random_bytes(6))] = ['name' => fl_first($owner), 'status' => 'ok', 'follower' => $inv['owner'], 't' => time()];
+    $owner['following'][$me] = ['name' => fl_first($a), 't' => time()]; bs_acc_save($owner);
     bs_acc_save($a);
     @unlink(fl_dir('invites') . "/$code.json");
     bs_push($owner, 'Trusted friend approved', ($owner['friends'][$inv['fid']]['name'] ?? 'Your friend') . ' can now follow your trips when you share them.', ['type' => 'friend_ok']);
@@ -73,7 +83,12 @@ function bs_follow_api($act, $in, $a, $k) {
   if ($act === 'friend_remove') {
     $fid = (string)($in['id'] ?? ''); $f = $a['friends'][$fid] ?? null;
     if ($f) {
-      if (!empty($f['follower']) && ($fa = bs_acc_load_id($f['follower']))) { unset($fa['following'][$me]); bs_acc_save($fa); }
+      // removing a friend removes the friendship both ways
+      if (!empty($f['follower']) && ($fa = bs_acc_load_id($f['follower']))) {
+        unset($fa['following'][$me]);
+        foreach ($fa['friends'] ?? [] as $k2 => $f2) if (($f2['follower'] ?? '') === $me) unset($fa['friends'][$k2]);
+        bs_acc_save($fa); unset($a['following'][$f['follower']]);
+      }
       if (!empty($f['code'])) @unlink(fl_dir('invites') . '/' . $f['code'] . '.json');
       unset($a['friends'][$fid]); bs_acc_save($a);
     }
@@ -85,6 +100,25 @@ function bs_follow_api($act, $in, $a, $k) {
     unset($a['following'][$oid]); bs_acc_save($a);
     if ($o = bs_acc_load_id($oid)) { foreach ($o['friends'] ?? [] as $fid => $f) if (($f['follower'] ?? '') === $me) unset($o['friends'][$fid]); bs_acc_save($o); }
     bs_json(['ok' => true]);
+  }
+
+  // ---- messages between trusted friends (Dec 1 2026): kept 30 days after the last message ----
+  if ($act === 'chat_send' || $act === 'chat_list') {
+    $peer = preg_replace('~[^a-f0-9]~', '', (string)($in['peer'] ?? ''));
+    if (!fl_is_friend($a, $peer)) bs_json(['error' => 'You can only message your trusted friends.'], 403);
+    $file = fl_chat_file($me, $peer); $c = bs_jread($file) ?: ['m' => [], 'seen' => []];
+    if ($act === 'chat_send') {
+      if (!bs_rate_ok('chat-' . $me, 120, 3600)) bs_json(['error' => 'Too many messages right now. Please slow down a little.'], 429);
+      $txt = mb_substr(trim(strip_tags((string)($in['text'] ?? ''))), 0, 1000); if ($txt === '') bs_json(['error' => 'Type a message first.'], 422);
+      $c['m'][] = ['f' => $me, 'x' => $txt, 't' => time()]; $c['m'] = array_slice($c['m'], -300);
+      $c['seen'][$me] = time(); bs_jwrite($file, $c);
+      if ($pa = bs_acc_load_id($peer)) bs_push($pa, 'Message from ' . fl_first($a), mb_substr($txt, 0, 120), ['type' => 'chat', 'peer' => $me]);
+      bs_json(['ok' => true]);
+    }
+    $c['seen'][$me] = time(); bs_jwrite($file, $c);
+    $since = (int)($in['since'] ?? 0);
+    $out = []; foreach ($c['m'] as $m) if ($m['t'] > $since) $out[] = ['mine' => $m['f'] === $me, 'text' => $m['x'], 't' => $m['t']];
+    bs_json(['ok' => true, 'messages' => $out]);
   }
 
   // ---- Follow me (the driver) ----
