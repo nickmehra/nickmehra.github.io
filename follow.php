@@ -13,6 +13,7 @@ function fl_first($a) { $f = trim((string)($a['first'] ?? '')); return $f !== ''
 function fl_housekeeping() {
   foreach (glob(fl_dir('trips') . '/*.json') ?: [] as $f) if (filemtime($f) < time() - 7 * 86400) @unlink($f);
   foreach (glob(fl_dir('invites') . '/*.json') ?: [] as $f) if (filemtime($f) < time() - 14 * 86400) @unlink($f);
+  foreach (glob(fl_dir('maps') . '/*.json') ?: [] as $f) if (filemtime($f) < time() - 7 * 86400) @unlink($f);
 }
 
 function bs_follow_api($act, $in, $a, $k) {
@@ -21,7 +22,7 @@ function bs_follow_api($act, $in, $a, $k) {
 
   if ($act === 'friends_list') {
     $out = [];
-    foreach ($a['friends'] ?? [] as $fid => $f) $out[] = ['id' => $fid, 'name' => $f['name'] ?? '', 'status' => $f['status'] ?? 'pending'];
+    foreach ($a['friends'] ?? [] as $fid => $f) $out[] = ['id' => $fid, 'name' => $f['name'] ?? '', 'status' => $f['status'] ?? 'pending', 'type' => $f['type'] ?? 'app', 'email' => $f['email'] ?? ''];
     $fol = [];
     foreach ($a['following'] ?? [] as $oid => $f) {
       $t = bs_jread(fl_trip_file($oid));
@@ -40,6 +41,17 @@ function bs_follow_api($act, $in, $a, $k) {
     bs_acc_save($a);
     bs_jwrite(fl_dir('invites') . "/$code.json", ['owner' => $me, 'fid' => $fid, 't' => time()]);
     bs_json(['ok' => true, 'id' => $fid, 'code' => $code, 'link' => "https://blacksheepdigitalworks.ca/friend/?c=$code", 'from' => fl_first($a)]);
+  }
+
+  // a PDF only friend (Dec 1 2026): no app, account or subscription; they only get the trip summary PDF by email at the end
+  if ($act === 'friend_add_email') {
+    if (count($a['friends'] ?? []) >= 25) bs_json(['error' => 'You can have up to 25 trusted friends.'], 422);
+    $name = bs_clean($in['name'] ?? '', 40); $email = strtolower(trim((string)($in['email'] ?? '')));
+    if ($name === '') bs_json(['error' => 'Please give your friend a name.'], 422);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) bs_json(['error' => 'Please enter a valid email address.'], 422);
+    $fid = bin2hex(random_bytes(6));
+    $a['friends'][$fid] = ['name' => $name, 'status' => 'ok', 'type' => 'email', 'email' => $email, 't' => time()];
+    bs_acc_save($a); bs_json(['ok' => true, 'id' => $fid]);
   }
 
   if ($act === 'friend_peek' || $act === 'friend_accept') {
@@ -78,15 +90,17 @@ function bs_follow_api($act, $in, $a, $k) {
   // ---- Follow me (the driver) ----
   if ($act === 'follow_start') {
     $ids = array_map('strval', (array)($in['friends'] ?? [])); $to = [];
-    foreach ($ids as $fid) { $f = $a['friends'][$fid] ?? null; if ($f && ($f['status'] ?? '') === 'ok' && !empty($f['follower'])) $to[] = $f['follower']; }
-    if (!$to) bs_json(['error' => 'Pick at least one trusted friend who has approved.'], 422);
+    $mails = [];
+    foreach ($ids as $fid) { $f = $a['friends'][$fid] ?? null; if (!$f || ($f['status'] ?? '') !== 'ok') continue;
+      if (($f['type'] ?? 'app') === 'email') { if (!empty($f['email'])) $mails[] = $f['email']; } elseif (!empty($f['follower'])) $to[] = $f['follower']; }
+    if (!$to && !$mails) bs_json(['error' => 'Pick at least one trusted friend who has approved.'], 422);
     $dest = bs_clean($in['dest'] ?? '', 80);
-    $t = ['id' => bin2hex(random_bytes(6)), 'active' => true, 'start' => time(), 'dest' => $dest, 'friends' => array_values(array_unique($to)), 'pins' => [], 'live' => null, 'km' => 0];
+    $t = ['id' => bin2hex(random_bytes(6)), 'active' => true, 'start' => time(), 'dest' => $dest, 'friends' => array_values(array_unique($to)), 'pins' => [], 'live' => null, 'km' => 0, 'mails' => array_values(array_unique($mails))];
     bs_jwrite(fl_trip_file($me), $t);
     $who = fl_first($a);
     foreach ($t['friends'] as $fid) if ($fa = bs_acc_load_id($fid))
       bs_push($fa, "$who started a trip", ($dest !== '' ? "Heading to $dest. " : '') . 'Tap to watch live.', ['type' => 'follow', 'owner' => $me]);
-    bs_json(['ok' => true, 'id' => $t['id'], 'friends' => count($t['friends'])]);
+    bs_json(['ok' => true, 'id' => $t['id'], 'friends' => count($t['friends']), 'emails' => count($t['mails'])]);
   }
 
   if ($act === 'follow_update') {
@@ -111,13 +125,37 @@ function bs_follow_api($act, $in, $a, $k) {
   if ($act === 'follow_end') {
     $t = bs_jread(fl_trip_file($me)); if (!$t) bs_json(['ok' => true]);
     $t['active'] = false; $t['ended'] = time(); $t['arrived'] = !empty($in['arrived']);
+    // the route map page (every pin up to the checkered flag), linked from the PDF, the email and the friends' alerts
+    $mid = substr(strtr(base64_encode(random_bytes(9)), '+/', 'xy'), 0, 12);
+    bs_jwrite(fl_dir('maps') . "/$mid.json", ['owner' => $me, 'trip' => $t['id']]);
+    $t['map'] = $mid; $mapUrl = bs_base() . "/trip-map.php?m=$mid";
     if (!empty($in['trip']) && is_array($in['trip'])) {
       require_once __DIR__ . '/trip-summary.php';
-      $p = bs_trip_payload($in['trip']); $json = json_encode($p, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); $sig = bs_trip_sig($json);
+      // the PDF carries the same as friends see in the app: the pins along the route and a link to the full map
+      $trip = $in['trip']; $trip['rows'] = array_slice((array)($trip['rows'] ?? []), 0, 26);
+      $trip['rows'][] = ['Followed trip', count($t['pins']) . ' pins, one every kilometre'];
+      $trip['rows'][] = ['Route map', $mapUrl];
+      $stops = array_slice((array)($trip['stops'] ?? []), 0, 20);
+      foreach ($t['pins'] as $pin) if ($pin[2] % 10 === 0 && count($stops) < 39)
+        $stops[] = [date('g:i A', (int)$pin[3]), 'Pin at ' . $pin[2] . ' km', sprintf('%.5f, %.5f', $pin[0], $pin[1])];
+      if (!empty($t['live']) && count($stops) < 40) $stops[] = [date('g:i A', (int)($t['live']['t'] ?? time())), $t['arrived'] ? 'Arrived' : 'Sharing ended', sprintf('%.5f, %.5f', $t['live']['lat'], $t['live']['lon'])];
+      $trip['stops'] = $stops;
+      $p = bs_trip_payload($trip); $json = json_encode($p, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); $sig = bs_trip_sig($json);
       $t['pdf'] = base64_encode(bs_trip_pdf($p, $sig, bs_trip_verify_url($json, $sig)));
     }
     bs_jwrite(fl_trip_file($me), $t);
     $who = fl_first($a);
+    // PDF only friends: the trip summary by email, once, at the end
+    if (!empty($t['pdf']) && !empty($t['mails']) && bs_rate_ok('follow-mail', 200, 3600)) {
+      $pdf = base64_decode($t['pdf']);
+      foreach (array_slice($t['mails'], 0, 10) as $em) {
+        $inner = '<p>' . htmlspecialchars($who) . ' shared a trip summary with you from BlackSheep Nav' . ($t['dest'] ? ' (to ' . htmlspecialchars($t['dest']) . ')' : '') . '.</p>'
+          . '<p>The summary is attached as a PDF. <a href="' . htmlspecialchars($mapUrl) . '" style="color:#9A1219">See the route with every pin</a> (available for 7 days).</p><p style="color:#666;font-size:13px">You received this because ' . htmlspecialchars($who)
+          . ' added this email as a trusted friend for trip summaries. To stop, ask them to remove you.</p>';
+        bs_mail($em, "Trip summary from $who", bs_email_shell('Trip summary', $inner), "$who shared a BlackSheep Nav trip summary with you. It's attached as a PDF.\n",
+          ['BlackSheep-Trip-' . date('Y-m-d-Hi') . '.pdf', $pdf], $a['email']);
+      }
+    }
     foreach ($t['friends'] as $fid) if ($fa = bs_acc_load_id($fid))
       bs_push($fa, $t['arrived'] ? "$who arrived 🏁" : "$who finished sharing the trip", 'Tap to see the whole route' . (!empty($t['pdf']) ? ' and the trip summary PDF.' : '.'), ['type' => 'follow', 'owner' => $me]);
     bs_json(['ok' => true]);
@@ -130,6 +168,7 @@ function bs_follow_api($act, $in, $a, $k) {
     $t = bs_jread(fl_trip_file($oid));
     if (!$t || !in_array($me, $t['friends'] ?? [], true)) bs_json(['ok' => true, 'trip' => null, 'name' => $a['following'][$oid]['name'] ?? '']);
     if ($act === 'follow_pdf') bs_json(['ok' => true, 'pdf' => $t['pdf'] ?? '']);
+    if (!empty($t['map'])) $t['map_url'] = bs_base() . '/trip-map.php?m=' . $t['map'];
     $has = !empty($t['pdf']); unset($t['pdf'], $t['friends']); $t['has_pdf'] = $has;
     bs_json(['ok' => true, 'trip' => $t, 'name' => $a['following'][$oid]['name'] ?? '']);
   }
