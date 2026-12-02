@@ -79,6 +79,8 @@ $in = bs_input(); $act = $in['action'] ?? '';
 if (in_array($act, ['trip_code', 'trip_verify', 'trip_send', 'trip_pdf'], true)) { require_once __DIR__ . '/trip-summary.php'; bs_trip_api($act, $in); }
 // reports about a funny line in the app (Dec 1 2026): confirm the email once with a report code, then email the owner
 if (in_array($act, ['report_code', 'report_verify', 'line_report'], true)) { require_once __DIR__ . '/line-report.php'; bs_report_api($act, $in); }
+// the app's contact form (compliments, complaints, questions): emailed to the owner with the sender as Reply-To
+if (in_array($act, ['contact_code', 'contact_verify', 'contact_send'], true)) { require_once __DIR__ . '/line-report.php'; bs_contact_api($act, $in); }
 if ($act === 'send_code' || $act === 'login') {
   $email = strtolower(bs_clean($in['email'] ?? '', 120));
   if (!filter_var($email, FILTER_VALIDATE_EMAIL)) bs_json(['error' => 'Please enter a valid email address.'], 422);
