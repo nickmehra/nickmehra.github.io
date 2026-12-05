@@ -79,7 +79,8 @@ html.bsg.bss-on[data-glass] .bss-pill{height:50px;border-radius:14px!important;f
 html.bsg.bss-on[data-glass] header .bar,html.bsg.bss-on[data-glass][data-theme="light"] header .bar{background:var(--gglass),var(--gbase)!important;-webkit-backdrop-filter:blur(24px)!important;backdrop-filter:blur(24px)!important;
   border-radius:22px!important;box-shadow:inset 0 0 0 1px var(--grim),var(--ghi),var(--gsh)!important;padding:10px 12px!important}
 html.bsg.bss-on[data-glass] header .bar .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
-html.bsg.bss-on[data-glass] header .bar .brand img{height:48px!important;width:48px!important;object-fit:contain;padding:6px;border-radius:14px;background:linear-gradient(180deg,#1b1c20,#0b0b0d);box-shadow:inset 0 0 0 1px rgba(229,193,123,.35)}
+html.bsg.bss-on[data-glass] header .bar .brand img{height:50px!important;width:auto!important;object-fit:contain;padding:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.28))}
+html.bsg.bss-on[data-glass="daylight"] header .bar .brand img{filter:drop-shadow(0 3px 6px rgba(60,20,10,.22))}
 html.bsg.bss-on[data-glass] header .bar .brand b{font:600 20px/1 Cinzel,Georgia,serif!important;letter-spacing:.14em!important;color:var(--ggold)!important;text-transform:uppercase}
 html.bsg.bss-on[data-glass] header .bar .brand .wm span{color:var(--gtx2)!important;font:600 11px/1.4 var(--body)!important;letter-spacing:.3em!important}
 html.bsg.bss-on[data-glass] header .bar :is(nav a,.nm-more-btn){color:var(--gtx2)!important;font:600 16px/1 var(--body)!important;letter-spacing:0!important;text-transform:none!important;border-radius:11px!important;padding:11px 14px!important}
@@ -101,7 +102,7 @@ html.bsg.bss-on[data-glass] .bss-menu-btn .bss-badge{position:absolute;top:-6px;
 .bsg-ml{font:500 15px/1 var(--body);color:var(--gtx2);padding:0 6px 0 8px;white-space:nowrap}
 .bsg-seg{display:flex;gap:2px}
 .bsg-seg button{all:unset;box-sizing:border-box;position:relative;width:38px;height:36px;border-radius:10px;display:grid;place-items:center;cursor:pointer;color:var(--gtx2);transition:background .3s}
-.bsg-seg button:hover{background:var(--gchip2)}
+@media (hover:hover){.bsg-seg button:not([aria-checked="true"]):hover{background:var(--gchip2)}}
 .bsg-seg button:focus-visible{outline:2px solid var(--ggold);outline-offset:1px}
 .bsg-seg button[aria-checked="true"]{background:var(--gchip2);box-shadow:inset 0 0 0 1px var(--grim);color:var(--ggold)}
 .bsg-seg button.now::after{content:"";position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ggold)}
@@ -170,7 +171,7 @@ html.bsg.bss-on[data-glass] footer :is(h3,h4,b,strong){color:var(--ggold)}
   .bsg-row .bsg-phone{justify-content:space-between;background:var(--gglass),var(--gbase);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:22px;padding:8px 8px 8px 12px;box-shadow:inset 0 0 0 1px var(--grim),var(--ghi),var(--gsh)}
   .bsg-row .bsg-seg button{width:44px;height:42px}
   html.bsg.bss-on[data-glass] header .bar .brand b{font-size:17px!important}
-  html.bsg.bss-on[data-glass] header .bar .brand img{height:42px!important;width:42px!important}
+  html.bsg.bss-on[data-glass] header .bar .brand img{height:44px!important;width:auto!important}
   .bsg-grid,.bsg-win,.bsg-pair{grid-template-columns:1fr}
   .bsg-win{min-height:0;padding:18px;gap:16px}
   .bsg-photo{order:-1;height:220px;min-height:0}
