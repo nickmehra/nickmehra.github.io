@@ -7,7 +7,7 @@ window.CHAT_KB = {
   greeting: 'Hi, welcome to BlackSheep Digital Works. I\u2019m an automated assistant, not a live person, and I can only answer from the information on this website: prices, packages, booking, delivery times and coverage. For anything else, I\u2019ll pass your question to Nick and ask for your email or phone so he can reply personally. What are you working on?',
   starters: ['Real estate prices', 'How do I book?', 'Delivery time', 'Dealership packages', 'Event coverage', 'Talk to Nick'],
   followups: ['Real estate prices', 'How do I book?', 'Get a quote', 'Talk to Nick'],
-  escalate: 'Good question. I want to make sure you get the right answer, so Nick will reply to you personally. What’s the best email or phone number to reach you?',
+  escalate: 'Good question. I want to make sure you get the right answer, so a BlackSheep Media Operator will reply to you personally. What’s the best email or phone number to reach you?',
   escalateKnown: 'I’ve passed that to Nick as well. He’ll follow up at {c}.',
   thanksContact: 'Thank you. Nick has your question and will get back to you at {c}, usually the same business day. Anything else I can help with meanwhile?',
   badContact: 'I didn’t catch a valid email or phone number. Could you type it again? (Or type "skip" and you can call or text 647.888.3098 anytime.)',
@@ -56,7 +56,7 @@ window.CHAT_KB = {
     { k: ['instagram|social|portfolio|examples|sample|see your work'], a: 'See recent work in the [portfolio](/#portfolio) and on Instagram at [@BlackSheepDigitalWorks](https://www.instagram.com/BlackSheepDigitalWorks/).' },
     { k: ['privacy|data|personal information|store'], a: 'The website keeps no booking details, emails or phone numbers on its server. Booking requests and chat messages go to Nick by email. Details are in the [privacy policy](/privacy/).' },
     { k: ['thank|thanks|great|perfect|awesome|ok|okay|cool'], min: 3, a: 'You’re welcome. Anything else I can help with?' },
-    { k: ['bye|goodbye|that all|nothing else'], min: 3, a: 'Thanks for stopping by. Nick will see this conversation, and you can reach him anytime at 647.888.3098.' },
+    { k: ['bye|goodbye|that all|nothing else'], min: 3, a: 'Thanks for stopping by. A BlackSheep Media Operator will see this conversation, and you can reach us anytime at 647.888.3098.' },
     { k: ['hello|hi there|good morning|good afternoon|hey there'], min: 3, a: 'Hi! Ask me about prices, booking, delivery times, drone, dealership or event coverage.' }
   ]
 };

@@ -28,10 +28,10 @@ $b = ['ref' => $ref, 'created' => time(), 'client' => ['name' => $name, 'email' 
 $e = 'htmlspecialchars'; $q = ['price' => $price];
 $lines = implode("\n", array_map(function ($l) { return '- ' . $l['name'] . ($l['qty'] > 1 ? ' x ' . $l['qty'] : '') . ': ' . bs_money($l['amount']); }, $price['lines']));
 $tot = "Subtotal " . bs_money($price['subtotal']) . " · HST " . bs_money($price['hst']) . " · Estimated total " . bs_money($price['total']);
-$ctext = "Hi $name,\n\nThanks for your booking request ($ref). Here's what you asked for:\n\n$seg · $type\n$addr\n$when\n\n$lines\n$tot\n" . ($price['flags'] ? 'Notes: ' . implode(' · ', $price['flags']) . "\n" : '') . "\nNick will confirm the date, time and final price with you personally. Questions: " . BS_OWNER_EMAIL . ' / ' . BS_OWNER_PHONE . "\n";
+$ctext = "Hi $name,\n\nThanks for your booking request ($ref). Here's what you asked for:\n\n$seg · $type\n$addr\n$when\n\n$lines\n$tot\n" . ($price['flags'] ? 'Notes: ' . implode(' · ', $price['flags']) . "\n" : '') . "\nA BlackSheep Media Operator will confirm the date, time and final price with you personally. Questions: " . BS_OWNER_EMAIL . ' / ' . BS_OWNER_PHONE . "\n";
 bs_mail($email, "Your BlackSheep booking request $ref", bs_email_shell('Booking request received',
   '<p>Hi ' . $e(explode(' ', $name)[0]) . ', thanks for your booking request <b>' . $ref . '</b>.</p><p>' . $e("$seg · $type") . '<br>' . $e($addr) . '<br>' . $e($when) . '</p>' . bs_lines_table($q)
-  . '<p>Nick will confirm the date, time and final price with you personally. If anything changes, just reply to this email.</p>'), $ctext);
+  . '<p>A BlackSheep Media Operator will confirm the date, time and final price with you personally. If anything changes, just reply to this email.</p>'), $ctext);
 $own = '<p><b>' . $e($name) . '</b> sent a booking request.</p><p>' . $e($email) . ($phone ? ' · ' . $e($phone) : '') . '<br>' . $e("$seg · $type") . '<br>' . $e($addr) . '<br>' . $e($when) . '</p>'
   . bs_lines_table($q) . ($notes ? '<p><b>Notes:</b> ' . nl2br($e($notes)) . '</p>' : '')
   . '<p>' . bs_btn('mailto:' . $email . '?subject=' . rawurlencode("Your BlackSheep booking $ref"), 'Reply to client') . '</p>';

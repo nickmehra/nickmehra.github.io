@@ -14,10 +14,10 @@ if ($allowed && $_SERVER['REQUEST_METHOD'] === 'POST' && $state === 'open') {
   if ($first) {
     $q['approved_at'] = time(); $L = bs_links($q); $pdf = bs_pdf($q); $c = $q['client']; $s = $q['shoot'];
     $when = $s['date'] ? date('l, F j, Y', strtotime($s['date'])) . ($s['slot'] ? ', ' . $s['slot'] : '') : 'date to be confirmed';
-    $ctext = "You approved quote {$q['number']} for $when. Nick will confirm the final details shortly.\nPDF: {$L['pdf']}\n";
+    $ctext = "You approved quote {$q['number']} for $when. A BlackSheep Media Operator will confirm the final details shortly.\nPDF: {$L['pdf']}\n";
     bs_mail($c['email'], "Booking confirmed · quote {$q['number']}", bs_email_shell('You are booked in',
       '<p>Thanks, ' . $e(explode(' ', $c['name'])[0]) . '. You approved quote <b>' . $e($q['number']) . '</b> for ' . $e($when) . '.</p>'
-      . '<p>Nick will be in touch shortly to confirm the final details, access and timing. If the date or address changes, just reply to this email.</p>'
+      . '<p>A BlackSheep Media Operator will be in touch shortly to confirm the final details, access and timing. If the date or address changes, just reply to this email.</p>'
       . bs_lines_table($q) . '<p>' . bs_btn($L['pdf'], 'Download quote PDF') . '</p>'),
       $ctext, ["BlackSheep-Quote-{$q['number']}.pdf", $pdf]);
     bs_mail(BS_OWNER_EMAIL, "APPROVED {$q['number']} · " . bs_money($q['price']['total']) . " · {$c['name']}", bs_email_shell('Quote approved: ' . $q['number'],
@@ -58,7 +58,7 @@ tr.t td{font-weight:600;font-size:1.15rem;border-top:2px solid var(--fg);border-
   <span class="k">Quote <?= $e($q['number']) ?></span>
   <?php if ($state === 'approved'): ?>
     <h1><?= $msg ? 'You are booked in.' : 'Already confirmed.' ?></h1>
-    <p class="muted">Approved <?= date('F j, Y', $q['approved_at'] ?? time()) ?>. <?= $msg ? 'A confirmation is on its way to ' . $e($c['email']) . '. Nick will be in touch to confirm the final details.' : '' ?></p>
+    <p class="muted">Approved <?= date('F j, Y', $q['approved_at'] ?? time()) ?>. <?= $msg ? 'A confirmation is on its way to ' . $e($c['email']) . '. A BlackSheep Media Operator will be in touch to confirm the final details.' : '' ?></p>
   <?php elseif ($state === 'expired'): ?>
     <h1>This quote has expired.</h1>
     <p class="muted">Quotes are good for <?= BS_VALID_DAYS ?> days and this one ended <?= date('F j, Y', $q['valid_until']) ?>. Get a fresh quote in a minute on the <a href="/pricing/">pricing page</a>, or call <?= BS_OWNER_PHONE ?>.</p>

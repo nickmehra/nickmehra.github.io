@@ -507,7 +507,7 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;f
 <style>@media (max-width:760px){section:not(.hero){padding-top:48px!important;padding-bottom:48px!important}}</style>
 <style id="gear-css">html{background:var(--bg)}body{background:transparent!important}#gear{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none;transition:opacity .5s}</style>
 <link rel="stylesheet" href="css/vf-gallery.css?v=1">
-<link rel="stylesheet" href="/suite/suite.css?v=4"><script src="/suite/suite.js?v=3"></script>
+<link rel="stylesheet" href="/suite/suite.css?v=4"><link rel="stylesheet" href="/suite/glass.css?v=1"><script src="/suite/glass.js?v=1"></script>
 </head>
 <body>
 
@@ -538,18 +538,58 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;f
 </header>
 
 <main>
-  <section class="hero" id="home" data-cam="home">
-    <div class="wrap">
-      <span class="eyebrow">Real estate · Dealership · Event media</span>
-      <h1>Stand apart from <em>the flock.</em></h1>
-      <p class="lede">Photography, film and drone coverage for listings, inventory and events that deserve a second look. Delivered in 24 to 48 hours.</p>
-      <div class="ctas">
-        <a class="btn primary lk" href="#booking">Book a shoot</a>
-        <a class="btn lk" href="#portfolio">View portfolio</a>
+  <section class="hero bsg-hero" id="home" data-cam="home">
+    <div class="bsg-grid">
+      <div class="bsg-win bsg-glass bsg-live">
+        <div class="bsg-copy">
+          <span class="eyebrow">Real estate, autos, events</span>
+          <h1>Stand apart from <em>the flock.</em></h1>
+          <p class="lede">Photography, film and drone coverage from Pickering to Kingston, north to Peterborough. Delivered in 24 to 48 hours.</p>
+          <div class="ctas">
+            <a class="btn primary lk" href="#booking">Book a shoot</a>
+            <a class="btn lk" href="#portfolio">See the work</a>
+          </div>
+        </div>
+        <div class="bsg-photo"><img src="img/estate.jpg" alt="A modern estate at dusk, a sports car and a motor coach in the drive" width="2200" height="1087" fetchpriority="high"></div>
+      </div>
+      <div class="bsg-side">
+        <div class="bsg-card bsg-glass bsg-live">
+          <span class="k">Booking</span>
+          <h3>Book this week</h3>
+          <div class="bsg-days" id="bsgDays" aria-label="Next five weekdays"></div>
+          <span class="note">Monday to Friday, weekends by appointment. We confirm every booking personally.</span>
+        </div>
+        <div class="bsg-pair">
+          <a class="bsg-card bsg-glass bsg-mini" href="pricing/"><span class="bsg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span><h4>From $299</h4><p>Listing packages, plus HST.</p></a>
+          <a class="bsg-card bsg-glass bsg-mini bsg-live" href="account/"><span class="bsg-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/></svg></span><span class="bsg-status"><i></i>Your account</span><h4 style="margin-top:6px">Your bookings</h4><p>Quotes and bookings in one place.</p></a>
+        </div>
       </div>
     </div>
-    <p class="hint" aria-hidden="true">Scroll to move through the work</p>
   </section>
+<script>
+/* hero "Open this week": the next five weekdays, from the same confirmed-bookings list the booking calendar uses */
+(function(){
+  function go(){
+    var box=document.getElementById('bsgDays'); if(!box)return;
+    var B=window.__bsBooked||{}, S=['Morning','Midday','Afternoon','Twilight'], D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+    function full(k){var b=B[k]||[];return b.indexOf('ALL')>=0||S.every(function(s){return b.indexOf(s)>=0})}
+    var d=new Date(); d.setHours(0,0,0,0); if(new Date().getHours()>=17)d.setDate(d.getDate()+1);
+    var n=0, html='';
+    while(n<5){ if(d.getDay()>0&&d.getDay()<6){var k=key(d),f=full(k);
+      html+='<button type="button" class="bsg-d'+(f?'':' ok')+'" data-y="'+d.getFullYear()+'" data-m="'+d.getMonth()+'" data-n="'+d.getDate()+'"'+(f?' disabled aria-label="'+D[d.getDay()]+' '+d.getDate()+', fully booked"':' aria-label="Book '+D[d.getDay()]+' '+d.getDate()+'"')+'><b>'+D[d.getDay()]+'</b><span>'+d.getDate()+'</span></button>';n++}
+      d.setDate(d.getDate()+1)}
+    box.innerHTML=html;
+    box.addEventListener('click',function(e){var b=e.target.closest('.bsg-d');if(!b||b.disabled)return;
+      var bk=document.getElementById('booking'); if(bk)bk.scrollIntoView({behavior:'smooth'});
+      var m=+b.dataset.m, nx=document.getElementById('calNext'), g=document.getElementById('calGrid');
+      if(m!==new Date().getMonth()&&nx&&!nx.disabled)nx.click();
+      if(g)[].some.call(g.querySelectorAll('button.day'),function(x){if(x.textContent==b.dataset.n&&!x.disabled){x.click();return true}});
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+</script>
 
   <section id="brandfilm" style="padding:72px 0;background:#030304"><div style="max-width:1100px;margin:0 auto;padding:0 20px"><p style="font:600 12px/1 Cinzel,serif;letter-spacing:.3em;color:#9A1219;margin:0 0 14px;text-transform:uppercase">Concept sample</p><h2 style="margin:0 0 22px;color:#EFEBE3">A typical real estate video tour</h2><video controls playsinline preload="metadata" poster="/video/blacksheep-reel-poster.jpg" style="width:100%;border-radius:4px;background:#000;display:block"><source src="/video/blacksheep-reel.mp4" type="video/mp4"></video><p style="margin:12px 0 0;font-size:13px;color:#A9ADB3">This is a concept sample of the kind of video tour we would produce for a listing. It is a mock-up, not a real property. The brand intro opens the film.</p></div></section>
   <section id="services" data-cam="services">
@@ -1216,6 +1256,7 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;f
 
   // Booking calendar. Confirmed bookings go here, e.g. '2026-11-20': ['Morning','Twilight'] or ['ALL'].
   var BOOKED = /*BOOKED*/{}/*END*/, BOOKED_AT = /*BOOKED_AT*/0/*END*/;
+  window.__bsBooked = BOOKED;
   var SLOTS = [['Morning','8 to 11 am'],['Midday','11 am to 2 pm'],['Afternoon','2 to 5 pm'],['Twilight','Around sunset']];
   var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var today = new Date(); today.setHours(0,0,0,0);
@@ -1492,7 +1533,7 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;f
       .then(function(res){
         btn.disabled = false; btn.textContent = 'Send booking request';
         if (!res.ok) return fail(err, res.j.error || 'Something went wrong. Please call or text 647.888.3098.');
-        var out = $('bookResult'); out.innerHTML = '<h3>Booking request sent</h3><p>Your reference is <b>' + res.j.ref + '</b>. A copy is on its way to <b>' + (window.bsVerifiedEmail || '') + '</b>. Nick will confirm the date, time and final price with you personally.</p><p><a class="lk" href="#booking" id="bookAgain">Make another request</a></p>';
+        var out = $('bookResult'); out.innerHTML = '<h3>Booking request sent</h3><p>Your reference is <b>' + res.j.ref + '</b>. A copy is on its way to <b>' + (window.bsVerifiedEmail || '') + '</b>. A BlackSheep Media Operator will confirm the date, time and final price with you personally.</p><p><a class="lk" href="#booking" id="bookAgain">Make another request</a></p>';
         $('bookForm').hidden = true; out.hidden = false; out.scrollIntoView({behavior: 'smooth', block: 'center'});
         $('bookAgain').addEventListener('click', function(e){ e.preventDefault(); out.hidden = true; $('bookForm').hidden = false; });
       })
@@ -2180,7 +2221,7 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;f
 <script src="/type-fx.js?v=12" defer></script>
 <div class="view-note" role="note" hidden>Best viewed in light mode on Chrome, Safari, Firefox or Edge. Using Opera? Turn off its <b>Dark web pages</b> setting, or switch this site to Dark.<button type="button" class="vn-x" aria-label="Close this note">&times;</button></div>
 <script>(function(){var n=document.querySelector('.view-note');if(!n)return;try{if(localStorage.getItem('vn-off')||sessionStorage.getItem('vn-seen')){n.remove();return}}catch(e){}if(!window.matchMedia||!matchMedia('(max-width:760px)').matches){n.remove();return}document.body.appendChild(n);n.hidden=false;try{sessionStorage.setItem('vn-seen','1')}catch(e){}var gone=false;function hide(keep){if(gone)return;gone=true;n.classList.remove('on');if(keep){try{localStorage.setItem('vn-off','1')}catch(e){}}setTimeout(function(){n.remove()},600)}setTimeout(function(){n.classList.add('on')},900);setTimeout(function(){hide(false)},8000);addEventListener('scroll',function(){if(scrollY>240)hide(false)},{passive:true});n.querySelector('.vn-x').addEventListener('click',function(){hide(true)});})();</script>
-<script src="/chat-kb.js?v=1" defer></script><script src="/chat.js?v=1" defer></script>
+<script src="/chat-kb.js?v=2" defer></script><script src="/chat.js?v=2" defer></script>
 <script src="js/navmore.js" defer></script>
 <script src="js/gear-bg.js?v=6" defer></script>
 <script src="js/vf-gallery.js?v=1" defer></script>
