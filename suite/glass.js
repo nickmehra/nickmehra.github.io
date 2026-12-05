@@ -11,7 +11,7 @@
     light:'radial-gradient(circle at 30% 25%,#ffffff,#efe7d8 55%,#bfb29a 100%)'};
   var NAMES={auto:'Auto',daylight:'Daylight',golden:'Golden',dusk:'Dusk',midnight:'Midnight'};
   var ORDER=['auto','daylight','golden','dusk','midnight'];
-  var MI={auto:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
+  var MI={auto:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     daylight:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     golden:'<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 7V4M5.6 10.6 4 9M18.4 10.6 20 9"/>',
     dusk:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 11V4M9 8l3 3 3-3"/>',
@@ -173,6 +173,6 @@
       n.querySelector('.x').addEventListener('click',function(){set('vn-off','1')});
     }
   }
-  function boot(){build();apply()}
+  function boot(){build();apply();var t=0;function sc(){root.classList.toggle('bsg-scrolled',(window.scrollY||0)>16)}addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(function(){t=0;sc()})}},{passive:true});sc()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

@@ -226,3 +226,7 @@ html.bsg.bss-on[data-glass] .card img{border-radius:22px 22px 0 0}
 /* official crimson and gold logo (Dec 5): it carries its own dark background */
 html.bsg.bss-on[data-glass] .logo-foot{width:280px!important;max-width:100%;padding:0!important;background:#231A1A!important;border-radius:16px!important;box-shadow:inset 0 0 0 1px rgba(229,193,123,.25),var(--gsh)!important}
 html.bsg.bss-on[data-glass] .logo-full{padding:0!important;background:#231A1A!important;border-radius:20px!important}
+/* phone: the looks row fades away once the page scrolls, so it never sits half under the header */
+.bsg-row{transition:opacity .35s ease,transform .35s ease}
+html.bsg-scrolled .bsg-row{opacity:0;transform:translateY(-10px);pointer-events:none}
+html.bsg.bss-on[data-glass] body::before{background:var(--gbase)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
