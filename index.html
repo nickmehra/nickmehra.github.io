@@ -588,6 +588,7 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;f
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+  window.addEventListener('bs-availability',function(){var box=document.getElementById('bsgDays');if(box){var c=box.cloneNode(false);box.parentNode.replaceChild(c,box)}go()});
 })();
 </script>
 
@@ -1314,9 +1315,18 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;f
   function applyBooked(data){
     if (!data || typeof data.booked !== 'object' || !data.booked) return;
     if ((data.updated || 0) < BOOKED_AT) return;
-    BOOKED = data.booked; BOOKED_AT = data.updated || 0;
-    drawCal(); drawSlots(); if (window.__drawHeld) window.__drawHeld();
+    BOOKED = data.booked; BOOKED_AT = data.updated || 0; mergeLive(); window.__bsBooked = BOOKED;
+    drawCal(); drawSlots(); if (window.__drawHeld) window.__drawHeld(); try{window.dispatchEvent(new Event('bs-availability'))}catch(e){}
   }
+  /* Live taken slots from the BlackSheep bookings service (Cloudflare). Only dates and times, never client details. */
+  var LIVE = {};
+  function mergeLive(){ Object.keys(LIVE).forEach(function(k){ var a = BOOKED[k] = (BOOKED[k] || []).slice(); LIVE[k].forEach(function(x){ if (a.indexOf(x) < 0) a.push(x); }); }); }
+  try {
+    fetch('https://bs-bookings.nic-mehra.workers.dev/availability', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if (!d || typeof d !== 'object') return; LIVE = d; mergeLive(); window.__bsBooked = BOOKED;
+      drawCal(); drawSlots(); if (window.__drawHeld) window.__drawHeld(); try{window.dispatchEvent(new Event('bs-availability'))}catch(e){}
+    }, function(){});
+  } catch(e){}
   try {
     fetch('data/booked.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(applyBooked, function(){});
   } catch(e){}

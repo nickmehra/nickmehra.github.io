@@ -3,8 +3,10 @@
 // BSQ-RECORD line (his computer files it under WEBSITE ASSETS/Bookings) and emails the client a copy.
 // If the client has a BlackSheep account, the shoot details (not a second copy of their contact details) are saved
 // to that account so the Drive app can remind them and show Nick's arrival. Otherwise nothing is stored except the
-// mailing-list entry (email + name + consent basis).
+// mailing-list entry (email + name + consent basis), plus the booking record in the BlackSheep bookings service
+// (Cloudflare, see bs-cloud.php) that the Studio Business app works from.
 require __DIR__ . '/bs-accounts.php';
+require_once __DIR__ . '/bs-cloud.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') bs_json(['error' => 'Method not allowed'], 405);
 $in = bs_input();
 if (!empty($in['website'])) bs_json(['ok' => true]);
@@ -39,4 +41,5 @@ bs_mail(BS_OWNER_EMAIL, "New booking request $ref · " . bs_money($price['total'
   "New booking request $ref from $name <$email>\n$seg · $type\n$addr\n$when\n$lines\n$tot\n\nBSQ-RECORD:" . base64_encode(json_encode(['event' => 'booking', 'booking' => $b, 'sent' => ['subject' => "Your BlackSheep booking request $ref", 'text' => $ctext]], JSON_UNESCAPED_UNICODE)) . "\n", null, $email);
 $saved = bs_acc_add_booking($email, ['ref' => $ref, 'created' => time(), 'segment' => $price['segment'], 'type' => $type, 'address' => $addr,
   'date' => $date, 'slot' => $slot, 'status' => 'requested']);
+bs_cf_push_booking($b);
 bs_json(['ok' => true, 'ref' => $ref, 'total' => $price['total'], 'saved_to_account' => $saved]);
