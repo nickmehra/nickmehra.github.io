@@ -301,7 +301,7 @@ var start=(location.hash||'').slice(1);if(start==='dealership')start='show';
 show(ROOMS[start]?start:'foyer');
 })();
 </script>
-<script src="/chat-kb.js?v=2" defer></script><script src="/chat.js?v=2" defer></script><script>
+<script src="/chat-kb.js?v=3" defer></script><script src="/chat.js?v=2" defer></script><script>
 (function(){var r=document.documentElement,sw=document.getElementById('theme'),ml=document.getElementById('modeLabel'),kn=document.getElementById('knob'),h=document.querySelector('header.hdr');
 var moon='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',sun='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 function sync(){var d=r.dataset.theme!=='light';sw.setAttribute('aria-checked',d?'true':'false');sw.setAttribute('aria-label',d?'Dark mode':'Light mode');ml.textContent=d?'Dark':'Light';kn.innerHTML=d?moon:sun}

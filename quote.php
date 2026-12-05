@@ -18,7 +18,7 @@ $name = bs_clean($in['name'] ?? '', 80);
 $phone = bs_clean($in['phone'] ?? '', 40); $company = bs_clean($in['company'] ?? '', 100);
 if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) bs_json(['error' => 'Please add your name and a valid email so we can send your quote.'], 422);
 // Site-wide limit (no visitor IPs are kept): stops a flood of fake requests without tracking anyone.
-if (!bs_rate_ok('all', 40, 3600)) bs_json(['error' => 'We are getting a lot of requests right now. Please call or text ' . BS_OWNER_PHONE . ' and we will quote you directly.'], 429);
+if (!bs_rate_ok('all', 40, 3600)) bs_json(['error' => 'We are getting a lot of requests right now. Please try again in a moment or email ' . BS_OWNER_EMAIL . ' and we will quote you directly.'], 429);
 
 $price = bs_price($in);
 if (!$price['lines'] && !$price['flags']) bs_json(['error' => 'Choose a package or at least one service.'], 422);

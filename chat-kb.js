@@ -10,8 +10,8 @@ window.CHAT_KB = {
   escalate: 'Good question. I want to make sure you get the right answer, so a BlackSheep Media Operator will reply to you personally. What’s the best email or phone number to reach you?',
   escalateKnown: 'I’ve passed that to Nick as well. He’ll follow up at {c}.',
   thanksContact: 'Thank you. Nick has your question and will get back to you at {c}, usually the same business day. Anything else I can help with meanwhile?',
-  badContact: 'I didn’t catch a valid email or phone number. Could you type it again? (Or type "skip" and you can call or text 647.888.3098 anytime.)',
-  noContact: 'No problem. You can reach Nick directly at 647.888.3098 or nic.mehra@gmail.com whenever it suits you.',
+  badContact: 'I didn’t catch a valid email or phone number. Could you type it again? (Or type "skip" and you can email nic.mehra@gmail.com anytime.)',
+  noContact: 'No problem. You can reach us anytime at nic.mehra@gmail.com.',
   synonyms: [
     ['how much|costs?|pricing|prices|rates?|charges?|fees?|quote me|expensive|cheap', 'price'],
     ['pics|pictures|images|photography|photographs', 'photo'],
@@ -35,8 +35,8 @@ window.CHAT_KB = {
     { k: ['how many photo|unlimited|number of photo|photo count'], a: 'Every package includes unlimited photos, as many as the property, unit or event needs. Only the separate photo add-ons have set counts (25 or 35).' },
     { k: ['delivery', 'photo|video|file'], a: 'Most shoots are delivered within 24 to 48 hours, up to 72 for high-volume jobs. The Legacy package includes next-day delivery, and events can add 48-hour rush delivery for $149.' },
     { k: ['area'], a: 'BlackSheep covers Pickering to Kingston and north to Peterborough, plus the GTA. Travel within the GTA is included; beyond it is quoted per km. Outside that area? Ask anyway.' },
-    { k: ['book', 'shoot|date|time'], a: 'You can request a date on the [booking form](/#booking). Pick a package, add-ons and a time, and confirm your email with a quick code. Nick confirms every booking personally. Bookings run Monday to Friday; weekends are emergency shoots by appointment (call or text 647.888.3098).', chips: ['Real estate prices', 'Get a quote', 'Talk to Nick'] },
-    { k: ['weekend|saturday|sunday|evening|after hours|emergency'], a: 'Regular bookings are Monday to Friday. Weekends are emergency shoots by appointment only. Call or text 647.888.3098 to arrange one.' },
+    { k: ['book', 'shoot|date|time'], a: 'You can request a date on the [booking form](/#booking). Pick a package, add-ons and a time, and confirm your email with a quick code. Nick confirms every booking personally. Bookings run Monday to Friday; weekends are emergency shoots by appointment (email nic.mehra@gmail.com).', chips: ['Real estate prices', 'Get a quote', 'Talk to Nick'] },
+    { k: ['weekend|saturday|sunday|evening|after hours|emergency'], a: 'Regular bookings are Monday to Friday. Weekends are emergency shoots by appointment only. Email nic.mehra@gmail.com to arrange one.' },
     { k: ['quote|estimate|price list|written quote'], a: 'Use the [pricing page](/pricing/) to build your package. You’ll get a numbered quote by email with a PDF, valid for 30 days, and you can approve it online.', chips: ['Real estate prices', 'How do I book?'] },
     { k: ['dealer|fleet', 'price|package'], a: 'Dealership packages (before HST):\n• The Fleet $1,899: up to 25 cars or trucks, unlimited photos per unit, a walkaround video for every unit and an aerial lot showcase. Extra units $69 each.\n• Per unit: photos $35 per car or truck, or photos + walkaround video $69 per unit ($59 at 25+ units). Minimum 10 per visit.\nPartner rates are available for dealerships that book regularly.\nMonthly lot programs are available. Details on the [pricing page](/pricing/).', chips: ['RV packages', 'Monthly retainers', 'Talk to Nick'] },
     { k: ['rv|caravan', 'price|package'], a: 'The Caravan is $2,599 (before HST) for up to 15 RVs or trailers: unlimited photos per unit, an interior walkthrough video and a 2D layout plan per unit, plus an aerial lot showcase. Extra units $149 each. Per-unit options start at 5 RVs per visit.' },
@@ -51,12 +51,12 @@ window.CHAT_KB = {
     { k: ['pay|payment|deposit|cancel|cancellation|refund|reschedul'], a: 'Rescheduling, cancellation and payment terms are confirmed with you in writing when Nick confirms your booking. If weather or safety affects an exterior or drone shoot, it’s rescheduled at no charge. Full details are in the [terms](/terms/).' },
     { k: ['weather|rain|snow'], a: 'If weather or safety affects an exterior or drone shoot, Nick works with you to find the next available time. Interiors can often go ahead as planned.' },
     { k: ['prepare|preparation|get ready|checklist|declutter|before the shoot'], a: 'To get the most from the shoot: turn on every light, open blinds, clear counters and personal items, hide bins and hoses, and move cars off the driveway. Nick sends a short prep note when your booking is confirmed.' },
-    { k: ['contact'], a: 'You can reach Nick directly at 647.888.3098 (call or text) or nic.mehra@gmail.com. Would you like him to contact you? Just type your email or phone number here.' },
+    { k: ['contact'], a: 'You can reach us at nic.mehra@gmail.com. Would you like him to contact you? Just type your email or phone number here.' },
     { k: ['who are you|who run|owner|about you|about blacksheep|nick mehra|founder|nick|photographer'], a: 'BlackSheep Digital Works is led by Nick Mehra, Owner and Creative Director, after almost two decades in security and public service law enforcement. Every frame is shot and edited by Nick. [Read more](/about/).' },
     { k: ['instagram|social|portfolio|examples|sample|see your work'], a: 'See recent work in the [portfolio](/#portfolio) and on Instagram at [@BlackSheepDigitalWorks](https://www.instagram.com/BlackSheepDigitalWorks/).' },
     { k: ['privacy|data|personal information|store'], a: 'The website keeps no booking details, emails or phone numbers on its server. Booking requests and chat messages go to Nick by email. Details are in the [privacy policy](/privacy/).' },
     { k: ['thank|thanks|great|perfect|awesome|ok|okay|cool'], min: 3, a: 'You’re welcome. Anything else I can help with?' },
-    { k: ['bye|goodbye|that all|nothing else'], min: 3, a: 'Thanks for stopping by. A BlackSheep Media Operator will see this conversation, and you can reach us anytime at 647.888.3098.' },
+    { k: ['bye|goodbye|that all|nothing else'], min: 3, a: 'Thanks for stopping by. A BlackSheep Media Operator will see this conversation, and you can reach us anytime at nic.mehra@gmail.com.' },
     { k: ['hello|hi there|good morning|good afternoon|hey there'], min: 3, a: 'Hi! Ask me about prices, booking, delivery times, drone, dealership or event coverage.' }
   ]
 };

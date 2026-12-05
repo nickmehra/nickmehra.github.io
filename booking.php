@@ -12,7 +12,7 @@ $in = bs_input();
 if (!empty($in['website'])) bs_json(['ok' => true]);
 $email = bs_verified_email();
 if ($email === '') bs_json(['error' => 'Please verify your email first (the code step at the top of the form).', 'verify' => true], 401);
-if (!bs_rate_ok('all', 40, 3600)) bs_json(['error' => 'We are getting a lot of requests right now. Please call or text ' . BS_OWNER_PHONE . '.'], 429);
+if (!bs_rate_ok('all', 40, 3600)) bs_json(['error' => 'We are getting a lot of requests right now. Please try again in a moment or email ' . BS_OWNER_EMAIL . '.'], 429);
 $name = bs_clean($in['name'] ?? '', 80); $phone = bs_clean($in['phone'] ?? '', 40);
 $addr = bs_clean($in['address'] ?? '', 160); $type = bs_clean($in['type'] ?? '', 60);
 $date = preg_match('~^\d{4}-\d{2}-\d{2}$~', (string)($in['date'] ?? '')) ? $in['date'] : ''; $slot = bs_clean($in['slot'] ?? '', 40);

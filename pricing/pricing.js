@@ -151,7 +151,7 @@
       .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); })
       .then(function(res){
         btn.disabled = false; btn.textContent = 'Email my quote';
-        if (!res.ok || !res.j.ok) { if (res.j.verify) document.querySelector('.bk-gate').scrollIntoView({behavior: 'smooth', block: 'center'}); return fail(res.j.error || 'Something went wrong. Please call 647.888.3098.'); }
+        if (!res.ok || !res.j.ok) { if (res.j.verify) document.querySelector('.bk-gate').scrollIntoView({behavior: 'smooth', block: 'center'}); return fail(res.j.error || 'Something went wrong. Please try again in a moment or email nic.mehra@gmail.com.'); }
         var j = res.j, d = $('qDone');
         keepQuote({number: j.number, total: j.price.total, validUntil: j.validUntil, validUntilTs: j.validUntilTs, pdf: j.pdf, approve: j.approve, segment: seg, date: selDate, slot: selSlot, made: Date.now()});
         try { localStorage.setItem('bsMe', JSON.stringify({name: name, email: email})); } catch(e){}
@@ -162,7 +162,7 @@
         $('qForm').hidden = true; d.hidden = false; d.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
         $('qAgain').addEventListener('click', function(){ d.hidden = true; $('qForm').hidden = false; });
       })
-      .catch(function(){ btn.disabled = false; btn.textContent = 'Email my quote'; fail('Could not reach the server. Please try again or call 647.888.3098.'); });
+      .catch(function(){ btn.disabled = false; btn.textContent = 'Email my quote'; fail('Could not reach the server. Please try again or email nic.mehra@gmail.com.'); });
   });
 
   document.addEventListener('bk-verified', function(){ drawBuilder(); });

@@ -110,7 +110,7 @@ def pricing():
         <div class="pick">
           <div class="cal"><div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">&#8249;</button><b id="calTitle" aria-live="polite"></b><button type="button" class="cal-nav" id="calNext" aria-label="Next month">&#8250;</button></div>
             <div class="cal-dow" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="cal-grid" id="calGrid"></div></div>
-          <div class="slots" id="slots"><p class="wk">Choose a date to see open times. Weekdays only; weekend shoots by appointment at 647.888.3098.</p></div>
+          <div class="slots" id="slots"><p class="wk">Choose a date to see open times. Weekdays only; weekend shoots by appointment by email.</p></div>
         </div></div>
       <div class="step"><h3><i>4</i>Your details</h3>
         <div class="fields">

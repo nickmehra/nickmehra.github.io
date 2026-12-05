@@ -17,9 +17,9 @@ if ($act === 'forget') { bs_verify_clear(); bs_json(['ok' => true]); }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) bs_json(['error' => 'Please enter a valid email address.'], 422);
 if ($act === 'send') {
   if (!bs_pow_ok($in['pow'] ?? null)) bs_json(['error' => 'The human check expired. Please tick the box again.'], 422);
-  if (!bs_rate_ok('codes', 60, 3600)) bs_json(['error' => 'Too many codes requested right now. Please call or text ' . BS_OWNER_PHONE . '.'], 429);
+  if (!bs_rate_ok('codes', 60, 3600)) bs_json(['error' => 'Too many codes requested right now. Please try again in a moment or email ' . BS_OWNER_EMAIL . '.'], 429);
   if (is_file(bs_code_file($email)) && filemtime(bs_code_file($email)) > time() - 45) bs_json(['error' => 'A code was just sent. Please wait a minute before asking for another.'], 429);
-  if (!bs_code_send($email)) bs_json(['error' => 'We could not send the code. Please check the address or call ' . BS_OWNER_PHONE . '.'], 500);
+  if (!bs_code_send($email)) bs_json(['error' => 'We could not send the code. Please check the address or email ' . BS_OWNER_EMAIL . '.'], 500);
   bs_json(['ok' => true]);
 }
 if ($act === 'verify') {

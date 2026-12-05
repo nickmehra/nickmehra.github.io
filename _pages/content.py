@@ -5,7 +5,6 @@ import os
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UPDATED = 'November 15, 2026'
 EMAIL = 'nic.mehra@gmail.com'
-PHONE = '647.888.3098'
 AREA = 'Pickering to Kingston and north to Peterborough, plus the GTA'
 
 def money(n): return '${:,.0f}'.format(n)
@@ -132,7 +131,7 @@ def legal_pages():
 <p>The site runs only over encrypted HTTPS with strict browser security rules, stores no passwords or payment details from visitors, keeps its own files and signing keys outside the public web folder, and keeps personal information off the server entirely. No system can be guaranteed 100% secure. Because so little personal information is stored on the website, a break-in at our web host would expose, at most, names and comments, and anonymous like totals. No email addresses, phone numbers, addresses, booking details or payment information are stored there. If a breach of our safeguards ever creates a real risk of significant harm to you, we will notify you and report it to the Office of the Privacy Commissioner of Canada as the law requires.</p>
 
 <h2>Your choices: see, correct or delete your information</h2>
-<p>Email <a class="lk" href="mailto:{EMAIL}">{EMAIL}</a> or call or text {PHONE} and tell us what you'd like. We will respond within 30 days. When you ask us to delete your information, we remove your comments, quotes, emails and our local and backup copies, except anything we must keep by law (for example, invoices for tax purposes), which we will tell you about.</p>
+<p>Email <a class="lk" href="mailto:{EMAIL}">{EMAIL}</a> and tell us what you'd like. We will respond within 30 days. When you ask us to delete your information, we remove your comments, quotes, emails and our local and backup copies, except anything we must keep by law (for example, invoices for tax purposes), which we will tell you about.</p>
 
 <h2>Photos of people and property</h2>
 <p>Photos we take for clients belong to that work, and are shown in our portfolio only where we have the right to show them. If you appear in a photo on this site and want it removed, email us and we will take it down.</p>
@@ -194,7 +193,7 @@ def legal_pages():
 <p>These terms are governed by the laws of the Province of Ontario and the federal laws of Canada that apply there. Any dispute will be handled in the courts of Ontario.</p>
 
 <h2>Contact</h2>
-<p><a class="lk" href="mailto:{EMAIL}">{EMAIL}</a> · {PHONE}</p>
+<p><a class="lk" href="mailto:{EMAIL}">{EMAIL}</a></p>
 '''))
     P.append(dict(slug='disclaimer', title='Disclaimer', desc='General information disclaimer for blacksheepdigitalworks.ca.', body=f'''
 <p class="upd">Last updated {UPDATED}</p>
@@ -211,7 +210,7 @@ def legal_pages():
 <h2>Services we don't offer</h2>
 <p>We do not offer wedding coverage.</p>
 <h2>Contact</h2>
-<p><a class="lk" href="mailto:{EMAIL}">{EMAIL}</a> · {PHONE}</p>
+<p><a class="lk" href="mailto:{EMAIL}">{EMAIL}</a></p>
 '''))
     P.append(dict(slug='accessibility', title='Accessibility', desc='Our commitment to making blacksheepdigitalworks.ca usable for everyone.', body=f'''
 <p class="upd">Last updated {UPDATED}</p>
@@ -221,11 +220,11 @@ def legal_pages():
 <li>Photos that carry meaning have text descriptions for screen readers.</li>
 <li>Motion and 3D effects are reduced when your device is set to reduce motion.</li>
 <li>A light and a dark mode are available from the switch at the top of every page.</li>
-<li>Forms have labels, and every booking or quote can also be done by phone.</li>
+<li>Forms have labels, and every booking or quote can also be done by email.</li>
 <li>We keep testing the site with keyboards and screen readers and fix what we find.</li>
 </ul>
 <h2>Something not working?</h2>
-<p>If any part of the site is hard to use, or you'd like information in another format, contact us and we'll help directly: <a class="lk" href="mailto:{EMAIL}">{EMAIL}</a> or call or text {PHONE}. You can also book or get a quote by phone instead of using the online forms.</p>
+<p>If any part of the site is hard to use, or you'd like information in another format, contact us and we'll help directly: <a class="lk" href="mailto:{EMAIL}">{EMAIL}</a>. You can also book or get a quote by email instead of using the online forms.</p>
 <h2>Feedback</h2>
 <p>We welcome feedback on accessibility and will reply within a few business days.</p>
 '''))
@@ -313,7 +312,7 @@ def resources_body():
   <h3>How many photos do I get?</h3><p>Every package includes unlimited photos, as many as the property, unit or event needs.</p>
   <h3>Can you fly a drone at my property?</h3><p>Often, but it depends on airspace, weather and the site. If a site can't be flown safely or legally, we tell you before the shoot. See our <a class="lk" href="../journal/drone-listing-rules-ontario/">drone rules guide</a>.</p>
   <h3>Do you shoot weddings?</h3><p>No. Event coverage is for festivals, brand activations, corporate and private events, up to 3 hours.</p>
-  <h3>How do I get a quote?</h3><p>Build one on the <a class="lk" href="../pricing/#book">pricing page</a> for a numbered PDF quote by email, valid 30 days, or call or text 647.888.3098.</p>
+  <h3>How do I get a quote?</h3><p>Build one on the <a class="lk" href="../pricing/#book">pricing page</a> for a numbered PDF quote by email, valid 30 days, or email nic.mehra@gmail.com.</p>
   </div>
 </div></section>
 '''

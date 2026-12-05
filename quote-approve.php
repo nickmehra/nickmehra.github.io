@@ -53,7 +53,7 @@ tr.t td{font-weight:600;font-size:1.15rem;border-top:2px solid var(--fg);border-
 <main>
 <?php if (!$allowed): ?>
   <span class="k">Quote</span><h1>We couldn't find that quote.</h1>
-  <p class="muted">The link may be incomplete. Open it again from your quote email, or call <?= BS_OWNER_PHONE ?>.</p>
+  <p class="muted">The link may be incomplete. Open it again from your quote email, or email <?= BS_OWNER_EMAIL ?>.</p>
 <?php else: $c = $q['client']; $s = $q['shoot']; ?>
   <span class="k">Quote <?= $e($q['number']) ?></span>
   <?php if ($state === 'approved'): ?>
@@ -61,7 +61,7 @@ tr.t td{font-weight:600;font-size:1.15rem;border-top:2px solid var(--fg);border-
     <p class="muted">Approved <?= date('F j, Y', $q['approved_at'] ?? time()) ?>. <?= $msg ? 'A confirmation is on its way to ' . $e($c['email']) . '. A BlackSheep Media Operator will be in touch to confirm the final details.' : '' ?></p>
   <?php elseif ($state === 'expired'): ?>
     <h1>This quote has expired.</h1>
-    <p class="muted">Quotes are good for <?= BS_VALID_DAYS ?> days and this one ended <?= date('F j, Y', $q['valid_until']) ?>. Get a fresh quote in a minute on the <a href="/pricing/">pricing page</a>, or call <?= BS_OWNER_PHONE ?>.</p>
+    <p class="muted">Quotes are good for <?= BS_VALID_DAYS ?> days and this one ended <?= date('F j, Y', $q['valid_until']) ?>. Get a fresh quote in a minute on the <a href="/pricing/">pricing page</a>, or email <?= BS_OWNER_EMAIL ?>.</p>
   <?php else: ?>
     <h1>Approve &amp; confirm your booking</h1>
     <p class="muted">Good until <?= date('F j, Y', $q['valid_until']) ?>. Approving locks in this price and books your shoot<?= $s['date'] ? ' for ' . $e(date('l, F j', strtotime($s['date']))) . ($s['slot'] ? ', ' . $e($s['slot']) : '') : '' ?>.</p>

@@ -3,7 +3,6 @@
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'bs-lib.php') { http_response_code(404); exit; }
 
 const BS_OWNER_EMAIL = 'nic.mehra@gmail.com';
-const BS_OWNER_PHONE = '647.888.3098';
 const BS_HST = 0.13;
 const BS_VALID_DAYS = 30;
 
@@ -279,7 +278,7 @@ function bs_pdf($q) {
   $terms = ['This is an approximate quote based on the details you provided. Final pricing is confirmed once we review the property or inventory.', 'Prices in CAD, plus 13% HST. Travel within the GTA is included; beyond the GTA is quoted per km.', 'Delivery in 24-72 hours depending on volume; most orders are delivered within 24-48 hours.', 'Quote ' . $q['number'] . ' is valid for ' . BS_VALID_DAYS . ' days, until ' . date('F j, Y', $q['valid_until']) . '. Approve it from your email to confirm the booking.'];
   foreach ($terms as $t) foreach (str_split_words($t, 110) as $tl) { $txt(48, $y, 8.5, $tl, 'F1', '0.35 0.35 0.38'); $y -= 12; }
   $rect(0, 0, $W, 40, '0.04 0.043 0.05');
-  $txt(48, 16, 9, BS_OWNER_PHONE . '  -  ' . BS_OWNER_EMAIL . '  -  blacksheepdigitalworks.ca', 'F1', '0.85 0.85 0.85');
+  $txt(48, 16, 9, BS_OWNER_EMAIL . '  -  blacksheepdigitalworks.ca', 'F1', '0.85 0.85 0.85');
   $rtxt($W - 48, 16, 9, 'Nick Mehra, Owner & Creative Director', 'F1', '0.85 0.85 0.85');
   $stream = implode("\n", $ops);
   $objs = [];
