@@ -212,7 +212,7 @@ function bs_email_shell($title, $inner) {
     . '<tr><td style="padding:30px 32px 10px"><div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#9A1219">BlackSheep Digital Works</div>'
     . '<h1 style="margin:8px 0 0;font-size:26px;font-weight:normal;color:#111">' . $e($title) . '</h1></td></tr>'
     . '<tr><td style="padding:10px 32px 30px;font-size:16px;line-height:1.6;color:#25292E">' . $inner . '</td></tr>'
-    . '<tr><td style="padding:18px 32px;border-top:1px solid #eee;font-family:Arial,sans-serif;font-size:12px;color:#666;text-align:center">' . BS_OWNER_PHONE . ' · ' . BS_OWNER_EMAIL . ' · <a href="' . bs_base() . '" style="color:#9A1219">blacksheepdigitalworks.ca</a><br>From Conviction to Legacy</td></tr>'
+    . '<tr><td style="padding:18px 32px;border-top:1px solid #eee;font-family:Arial,sans-serif;font-size:12px;color:#666;text-align:center">' . BS_OWNER_EMAIL . '<br><a href="' . bs_base() . '" style="color:#9A1219">blacksheepdigitalworks.ca</a><br>From Conviction to Legacy</td></tr>'
     . '</table></td></tr></table></body></html>';
 }
 function bs_btn($href, $label, $solid = true) {

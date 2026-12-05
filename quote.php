@@ -40,11 +40,11 @@ $valid = date('F j, Y', $q['valid_until']);
 $when = $date ? date('l, F j', strtotime($date)) . ($slot ? ', ' . $slot : '') : 'a date we will confirm with you';
 $inner = '<p>Hi ' . $e(explode(' ', $name)[0]) . ',</p><p>Thanks for your booking request. Here is your approximate quote for ' . $e($when) . '. Your quote number is <b>' . $num . '</b> and it is good until <b>' . $valid . '</b>.</p>'
   . bs_lines_table($q)
-  . '<p>To lock in your booking at this price, approve the quote below. If anything needs changing, or you have questions, reply to this email or call ' . BS_OWNER_PHONE . '.</p>'
+  . '<p>To lock in your booking at this price, approve the quote below. If anything needs changing, or you have questions, just reply to this email.</p>'
   . '<p>' . bs_btn($L['approve'], 'Approve & confirm booking') . bs_btn('mailto:' . BS_OWNER_EMAIL . '?subject=' . rawurlencode("Question about quote $num"), 'Ask a question', false) . '</p>'
   . '<p style="font-size:14px;color:#555">Your quote is attached as a PDF. Keep this email: its links are the only copy of your quote, because we do not store your details on our website. You can also <a href="' . $e($L['pdf']) . '" style="color:#9A1219">download the PDF here</a>.</p>';
 $text = "Hi $name,\n\nYour BlackSheep quote $num (valid until $valid):\n\n" . implode("\n", array_map(function ($l) { return '- ' . $l['name'] . ($l['qty'] > 1 ? ' x ' . $l['qty'] : '') . ': ' . bs_money($l['amount']); }, $price['lines']))
-  . "\nSubtotal " . bs_money($price['subtotal']) . "\nHST " . bs_money($price['hst']) . "\nEstimated total " . bs_money($price['total']) . "\n\nApprove and confirm: {$L['approve']}\nDownload PDF: {$L['pdf']}\nQuestions: " . BS_OWNER_EMAIL . ' / ' . BS_OWNER_PHONE . "\n";
+  . "\nSubtotal " . bs_money($price['subtotal']) . "\nHST " . bs_money($price['hst']) . "\nEstimated total " . bs_money($price['total']) . "\n\nApprove and confirm: {$L['approve']}\nDownload PDF: {$L['pdf']}\nQuestions: reply to this email or write to " . BS_OWNER_EMAIL . "\n";
 $sentClient = bs_mail($email, "Your BlackSheep quote $num", bs_email_shell('Your quote ' . $num, $inner), $text, ["BlackSheep-Quote-$num.pdf", $pdf]);
 
 // Nick's copy: readable details + a data line his computer uses to file the record in WEBSITE ASSETS/Bookings

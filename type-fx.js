@@ -43,7 +43,7 @@
      then snap into focus. A paste grows in the same way as one unit. */
   var css2 = document.createElement('style');
   css2.textContent =
-    '.tfx-ov{position:fixed;pointer-events:none;overflow:hidden;z-index:15;box-sizing:border-box;margin:0;background:none!important;border-color:transparent!important}' +
+    '.tfx-ov{position:fixed;pointer-events:none;overflow:hidden;z-index:40;box-sizing:border-box;margin:0;background:none!important;border-color:transparent!important}' +
     '.tfx-ov .in{display:block;will-change:transform}' +
     '.tfx-ov .tfx-c{display:inline-block;white-space:pre;margin:0;padding:0;border:0;background:none;box-shadow:none;max-width:none;transform-origin:50% 100%;animation:tfxStrike .3s cubic-bezier(.2,.9,.25,1) both}' +
     '.tfx-ov .tfx-u{display:inline-block;white-space:pre-wrap;margin:0;padding:0;border:0;background:none;box-shadow:none;max-width:100%;vertical-align:top;animation:tfxStrike .36s cubic-bezier(.2,.9,.25,1) both}' +
@@ -74,7 +74,8 @@
   function lum(c) { var m = (c || '').match(/\d+(\.\d+)?/g); if (!m || (m.length > 3 && +m[3] === 0)) return null; return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255; }
   function bgLum(el) { for (var n = el; n && n.nodeType === 1; n = n.parentElement) { var l = lum(getComputedStyle(n).backgroundColor); if (l !== null) return l; } return 0; }
   function textColor(el) {
-    var col = bgLum(el) > 0.55 ? 'rgb(30,28,25)' : 'rgb(236,231,222)';
+    var g = document.documentElement.getAttribute('data-glass'), light = g ? g === 'daylight' : bgLum(el) > 0.55;
+    var col = light ? 'rgb(30,28,25)' : 'rgb(236,231,222)';
     el.style.setProperty('color', col, 'important'); el.style.setProperty('-webkit-text-fill-color', col); el.style.setProperty('caret-color', col);
     return col;
   }
