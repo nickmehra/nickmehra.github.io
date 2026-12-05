@@ -1,0 +1,123 @@
+/* nickmehra.ca "Night Shift" (Dec 5 2026). Loaded after /suite/glass.css, which supplies the shared glass,
+   switcher, menu and phone tab bar. Same family as BlackSheep, rougher: Anton headlines, marker notes,
+   crimson instead of gold, film grain, warning tape. */
+@font-face{font-family:"Anton";font-display:swap;src:url(/fonts/anton-400.ttf) format("truetype")}
+@font-face{font-family:"Marker";font-display:swap;src:url(/fonts/caveat-brush-400.ttf) format("truetype")}
+
+/* ---------- Night Shift tokens ---------- */
+html.bsg.bss-nm{--grim:rgba(229,72,77,.30);--ghi:inset 0 1px 0 rgba(255,255,255,.10);--gem:#E5484D;--amber:#F5A524}
+html.bsg.bss-nm[data-glass="daylight"]{--gbg:radial-gradient(130% 90% at 85% 0%,#FBF8F2 0%,#ECE5D8 50%,#D9D0BF 100%);
+  --gglass:linear-gradient(160deg,rgba(255,255,255,.82),rgba(255,255,255,.55));--gtx:#141416;--gtx2:#4F4A43;--ggold:#B3161F;--grim:rgba(20,20,22,.16);
+  --gbtn:#B3161F;--gbtx:#FFFFFF;--gem:#B3161F;--gbase:rgba(240,234,224,.86);--gsolid:#F1EBE1;--gchip:rgba(0,0,0,.05);--gchip2:rgba(0,0,0,.08);--gsh:0 26px 50px -30px rgba(50,30,20,.45)}
+html.bsg.bss-nm[data-glass="golden"]{--gbg:radial-gradient(130% 90% at 15% 0%,#5A2A12 0%,#24120A 50%,#0E0806 100%);
+  --gglass:linear-gradient(160deg,rgba(255,190,140,.12),rgba(0,0,0,.30));--gtx:#FBF0E4;--gtx2:#D3B9A0;--ggold:#E5484D;--grim:rgba(255,120,90,.30);
+  --gbtn:#E5484D;--gbtx:#FFFFFF;--gbase:rgba(36,18,10,.86);--gsolid:#24120A}
+html.bsg.bss-nm[data-glass="dusk"]{--gbg:radial-gradient(130% 90% at 85% 0%,#2B1B3E 0%,#141320 50%,#08080E 100%);
+  --gglass:linear-gradient(160deg,rgba(255,255,255,.08),rgba(0,0,0,.28));--gtx:#F2EEF0;--gtx2:#BDB3BE;--ggold:#E5484D;--grim:rgba(229,72,77,.32);
+  --gbtn:#E5484D;--gbtx:#FFFFFF;--gbase:rgba(20,19,32,.86);--gsolid:#141320}
+html.bsg.bss-nm[data-glass="midnight"]{--gbg:radial-gradient(130% 90% at 50% 0%,#141018 0%,#08080A 50%,#030304 100%);
+  --gglass:linear-gradient(160deg,rgba(255,255,255,.05),rgba(0,0,0,.40));--gtx:#ECE8E2;--gtx2:#A39C93;--ggold:#E5484D;--grim:rgba(229,72,77,.28);
+  --gbtn:#E5484D;--gbtx:#FFFFFF;--gbase:rgba(8,8,10,.88);--gsolid:#08080A}
+
+/* map onto nickmehra.ca's own variables */
+html.bsg.bss-nm[data-glass]{--bg:var(--gsolid)!important;--bg2:var(--gbase)!important;--ink:var(--gtx)!important;--mute:var(--gtx2)!important;--line:var(--grim)!important;
+  --card:var(--gbase)!important;--red:var(--gem)!important;--display:"Anton",Impact,"Arial Narrow",sans-serif!important;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  --lens:linear-gradient(100deg,var(--gem),var(--gem))!important}
+
+/* film grain over the room, very faint */
+html.bsg.bss-nm body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html.bsg.bss-nm #theme,html.bsg.bss-nm .view-note{display:none!important}
+
+/* ---------- type ---------- */
+html.bsg.bss-nm.bss-on[data-glass] :is(h1,h2){font-family:var(--display)!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.01em!important;line-height:.98!important}
+html.bsg.bss-nm.bss-on[data-glass] h2{font-size:clamp(34px,4.4vw,56px)!important}
+html.bsg.bss-nm.bss-on[data-glass] :is(h1,h2) em{color:var(--gem)!important;font-style:normal!important}
+html.bsg.bss-nm.bss-on[data-glass] .eyebrow{font:400 17px/1 var(--display)!important;letter-spacing:.2em!important;color:var(--gem)!important}
+
+/* ---------- header: ram plus NICK MEHRA ---------- */
+html.bsg.bss-nm.bss-on[data-glass] header .bar .mark{display:flex;align-items:center;gap:10px;font:400 30px/1 var(--display)!important;letter-spacing:.04em!important;
+  text-transform:uppercase;color:var(--gtx)!important;text-decoration:none;white-space:nowrap}
+html.bsg.bss-nm.bss-on[data-glass] header .bar .mark span{color:var(--gem)!important;font:inherit!important}
+html.bsg.bss-nm.bss-on[data-glass] header .bar .mark img.bsg-ram{height:46px;width:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.28))}
+html.bsg.bss-nm.bss-on[data-glass] header .bar nav{background:transparent}
+html.bsg.bss-nm.bss-on[data-glass] header .bar nav a[aria-current="page"],html.bsg.bss-nm.bss-on[data-glass] header .bar nav a:hover{background:transparent!important;box-shadow:inset 0 -2px 0 var(--gem)!important;border-radius:6px!important}
+html.bsg.bss-nm .bsg-seg button[aria-checked="true"]{color:var(--gem)}
+
+/* ---------- home hero: copy card and portrait card ---------- */
+.nmx-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;max-width:1384px;margin:20px auto 0;padding:0 max(16px,env(safe-area-inset-left,0px));text-align:left;position:relative;z-index:1}
+.nmx-copy{padding:34px 34px 30px;display:flex;flex-direction:column;justify-content:center}
+.nmx-top{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.nmx-stamp{display:inline-block;font:400 16px/1 var(--display);letter-spacing:.16em;color:var(--gem);border:2px solid var(--gem);padding:8px 12px 7px;border-radius:6px;transform:rotate(-3deg)}
+.nmx-note{font:400 30px/1.05 "Marker",cursive;color:var(--gem);transform:rotate(-5deg);display:inline-block}
+html.bsg.bss-nm.bss-on[data-glass] .nmx-copy h1{font-size:clamp(46px,5.6vw,82px)!important;margin:22px 0 0!important;color:var(--gtx);text-align:left}
+.nmx-copy h1 .x{color:transparent;-webkit-text-stroke:2px var(--gtx)}
+.nmx-copy h1 .r{color:var(--gem)}
+.nmx-lede{margin:22px 0 26px!important;font-size:19px;line-height:1.55;color:var(--gtx2);max-width:38ch}
+.nmx-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.nmx-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 22px;border-radius:12px;font:800 17px/1 var(--body);text-decoration:none!important;
+  background:var(--gbtn);color:var(--gbtx)!important;box-shadow:0 14px 26px -14px var(--gem);transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
+.nmx-btn svg{width:20px;height:20px;fill:currentColor}
+.nmx-ghost{background:transparent;color:var(--gtx)!important;box-shadow:inset 0 0 0 1.5px var(--gtx)}
+.nmx-btn:hover{transform:translateY(-3px)}
+.nmx-portrait{position:relative;border-radius:22px;overflow:hidden;background:#0B0B0D;min-height:560px;box-shadow:inset 0 0 0 1px var(--grim),var(--gsh)}
+.nmx-portrait img.fig{position:absolute;left:0;right:0;bottom:0;top:46px;width:100%;height:calc(100% - 46px);object-fit:contain;object-position:50% 100%}
+.nmx-lab{position:absolute;top:14px;font:400 18px/1 var(--display);letter-spacing:.12em;padding:8px 10px;border-radius:6px;z-index:2}
+.nmx-lab.l{left:14px;background:#1E2A44;color:#DCE6FF}.nmx-lab.r{right:14px;background:var(--gem);color:#fff}
+.nmx-ai{position:absolute;left:14px;right:14px;bottom:14px;z-index:3;text-align:left}
+.nmx-ai>button{all:unset;cursor:pointer;font:600 15px/1.3 var(--body);color:#F2EEE8;background:rgba(10,10,12,.80);padding:10px 13px;border-radius:10px}
+.nmx-ai>button:focus-visible{outline:2px solid #fff}
+.nmx-ai .more{margin-top:8px;background:rgba(10,10,12,.92);color:#E8E3DC;border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.5;box-shadow:inset 0 0 0 1px rgba(229,72,77,.35)}
+.nmx-ai .more p{margin:0 0 8px;color:#E8E3DC}.nmx-ai .more p:last-child{margin:0;color:#B9B2A8}
+.nmx-ai .more[hidden]{display:none}
+/* warning tape */
+.nmx-tapewrap{overflow:hidden;padding:12px 0;margin:10px 0 0;position:relative;z-index:1}
+.nmx-tape{margin:0 -40px;height:46px;transform:rotate(-1.2deg);display:flex;align-items:center;gap:40px;white-space:nowrap;
+  background:repeating-linear-gradient(135deg,var(--amber) 0 26px,#141416 26px 52px);box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.nmx-tape span{font:400 22px/1 var(--display);letter-spacing:.14em;color:#141416;background:var(--amber);padding:6px 14px;margin-left:30px;flex:none}
+
+/* ---------- doors as glass cards with marker notes ---------- */
+html.bsg.bss-nm.bss-on[data-glass] .doors{padding:40px 0 30px!important;position:relative;z-index:1}
+html.bsg.bss-nm.bss-on[data-glass] .door{aspect-ratio:auto!important;border:0!important;border-radius:22px!important;padding:14px;background:var(--gglass),var(--gbase)!important;
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:inset 0 0 0 1px var(--grim),var(--ghi),var(--gsh)!important;color:var(--gtx)!important;text-align:left}
+html.bsg.bss-nm.bss-on[data-glass] .door img{height:230px!important;border-radius:14px;filter:grayscale(.3) contrast(1.05)}
+html.bsg.bss-nm.bss-on[data-glass] .door span{position:static!important;background:none!important;padding:14px 4px 4px!important;align-items:flex-start!important}
+html.bsg.bss-nm.bss-on[data-glass] .door b{position:absolute;top:24px;left:26px;font:400 46px/1 var(--display)!important;color:#fff!important;-webkit-text-fill-color:#fff;background:none!important;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+html.bsg.bss-nm.bss-on[data-glass] .door strong{font:400 30px/1 var(--display)!important;text-transform:uppercase;color:var(--gtx)}
+html.bsg.bss-nm.bss-on[data-glass] .door i{font:400 16px/1.4 var(--body)!important;letter-spacing:0!important;text-transform:none!important;color:var(--gtx2)!important;margin-top:4px}
+html.bsg.bss-nm.bss-on[data-glass] .door em.scr{font:400 22px/1 "Marker",cursive;color:var(--gem);font-style:normal;margin-top:6px}
+
+/* ---------- series, film and company as glass rooms ---------- */
+html.bsg.bss-nm.bss-on[data-glass] #series,html.bsg.bss-nm.bss-on[data-glass] #film{background:transparent!important;border:0!important;padding:30px 0!important;position:relative;z-index:1}
+html.bsg.bss-nm.bss-on[data-glass] #series .s-wrap,html.bsg.bss-nm.bss-on[data-glass] #film>div,html.bsg.bss-nm.bss-on[data-glass] .bs .wrap{background:var(--gglass),var(--gbase);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  border-radius:22px;padding:30px 24px!important;box-shadow:inset 0 0 0 1px var(--grim),var(--ghi),var(--gsh);max-width:1384px}
+html.bsg.bss-nm.bss-on[data-glass] #series .s-eye,html.bsg.bss-nm.bss-on[data-glass] #film p:first-child{font:400 17px/1 var(--display)!important;letter-spacing:.2em!important;color:var(--gem)!important}
+html.bsg.bss-nm.bss-on[data-glass] #series h2,html.bsg.bss-nm.bss-on[data-glass] #film h2{color:var(--gtx)!important}
+html.bsg.bss-nm.bss-on[data-glass] #series .s-lead,html.bsg.bss-nm.bss-on[data-glass] #film p{color:var(--gtx2)!important;font-size:18px!important}
+html.bsg.bss-nm.bss-on[data-glass] #series .s-btn{border-radius:12px!important;font:800 17px/1 var(--body)!important;letter-spacing:0!important;text-transform:none!important;padding:16px 22px!important}
+html.bsg.bss-nm.bss-on[data-glass] #series .s-btn.red{background:var(--gbtn)!important;border-color:transparent!important;color:#fff!important}
+html.bsg.bss-nm.bss-on[data-glass] #series .s-btn.ghost{color:var(--gtx)!important;border:1.5px solid var(--gtx)!important}
+html.bsg.bss-nm.bss-on[data-glass] #series .ep{border-radius:16px!important;border:0!important;box-shadow:0 0 0 1px rgba(229,72,77,.22)}
+html.bsg.bss-nm.bss-on[data-glass] #series .ep-body p{font-size:15px!important}
+html.bsg.bss-nm.bss-on[data-glass] .bs .logo{border-radius:16px;background:#231A1A;width:min(360px,90%)!important;height:auto!important}
+html.bsg.bss-nm.bss-on[data-glass] .bs{background:transparent!important;position:relative;z-index:1}
+html.bsg.bss-nm.bss-on[data-glass] :is(.btn.solid,.btn.red){background:var(--gbtn)!important;color:#fff!important}
+
+@media (max-width:820px){
+  .nmx-hero{grid-template-columns:1fr;padding:0 10px;margin-top:14px}
+  .nmx-portrait{order:-1;min-height:440px}
+  .nmx-copy{padding:24px 20px 22px}
+  .nmx-note{font-size:24px}
+  .nmx-ctas .nmx-btn{flex:1 1 auto}
+  html.bsg.bss-nm.bss-on[data-glass] header .bar .mark{font-size:25px!important}
+  html.bsg.bss-nm.bss-on[data-glass] header .bar .mark img.bsg-ram{height:38px}
+  html.bsg.bss-nm.bss-on[data-glass] .dgrid{grid-template-columns:1fr 1fr!important;gap:12px!important}
+  html.bsg.bss-nm.bss-on[data-glass] .door img{height:150px!important}
+  html.bsg.bss-nm.bss-on[data-glass] .door strong{font-size:24px!important}
+  html.bsg.bss-nm.bss-on[data-glass] .door em.scr{display:none}
+}
+@media (prefers-reduced-motion:reduce){.nmx-btn{transition:none}}
+html.bsg.bss-nm.bss-on[data-glass] .doors{background:transparent!important}
+@media (max-width:1600px){html.bsg.bss-nm .bsg-top .bsg-ml{display:none}}
+html.bsg.bss-nm .bss-tools{flex-wrap:nowrap!important}
+html.bsg.bss-nm .bss-tools .bss-menu-btn{margin:0!important;top:auto!important;transform:none!important;align-self:center!important;inset:auto!important}
