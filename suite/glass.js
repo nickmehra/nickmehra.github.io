@@ -88,7 +88,7 @@
   var switches=[];
   function label(){var m=current();return MODE==='auto'?'Auto: '+NAMES[m]:NAMES[m]}
   function switchHTML(){return '<span class="bsg-ml"></span><span class="bsg-seg" role="radiogroup" aria-label="Look">'+ORDER.map(function(k){
-    return '<button type="button" role="radio" data-m="'+k+'" aria-label="'+NAMES[k]+(k==='auto'?', follows the time of day':'')+'" title="'+NAMES[k]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+MI[k]+'</svg></button>'}).join('')+'</span>'}
+    return '<button type="button" role="radio" data-m="'+k+'" aria-label="'+NAMES[k]+(k==='auto'?', follows the time of day':'')+'" title="'+NAMES[k]+'">'+(k==='auto'?'<span class="bsg-auto">Auto</span>':'<svg viewBox="0 0 24 24" aria-hidden="true">'+MI[k]+'</svg>')+'</button>'}).join('')+'</span>'}
   function makeSwitch(cls){var el=document.createElement('div');el.className='bsg-modes '+(cls||'');el.innerHTML=switchHTML();
     el.addEventListener('click',function(e){var b=e.target.closest('button[data-m]');if(!b)return;MODE=b.dataset.m;set('bsg-mode',MODE);apply()});switches.push(el);return el}
   function paintBtn(){var m=current();if(!switches)return;switches.forEach(function(el){el.querySelector('.bsg-ml').textContent=label();

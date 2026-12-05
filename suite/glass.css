@@ -230,3 +230,6 @@ html.bsg.bss-on[data-glass] .logo-full{padding:0!important;background:#231A1A!im
 .bsg-row{transition:opacity .35s ease,transform .35s ease}
 html.bsg-scrolled .bsg-row{opacity:0;transform:translateY(-10px);pointer-events:none}
 html.bsg.bss-on[data-glass] body::before{background:var(--gbase)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+/* Auto is a word, not an icon */
+.bsg-seg button[data-m="auto"]{width:auto;padding:0 12px}
+.bsg-auto{font:700 15px/1 var(--body,Inter,system-ui,sans-serif);letter-spacing:.02em}
