@@ -207,7 +207,7 @@ function bs_email_shell($title, $inner) {
   return '<!doctype html><html><body style="margin:0;background:#f4f2ee;font-family:Georgia,serif;color:#111">'
     . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f2ee"><tr><td align="center" style="padding:28px 12px">'
     . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #ddd8ce">'
-    . '<tr><td style="background:#0A0B0D;padding:22px 28px;text-align:center"><img src="' . bs_base() . '/img/logo.png" width="120" alt="BlackSheep Digital Works" style="display:inline-block;width:120px;height:auto"></td></tr>'
+    . '<tr><td style="background:#0A0B0D;padding:22px 28px;text-align:center"><img src="' . bs_base() . '/img/logo.png?v=2" width="260" alt="BlackSheep Digital Works" style="display:inline-block;width:120px;height:auto"></td></tr>'
     . '<tr><td style="height:3px;background:#B3121B"></td></tr>'
     . '<tr><td style="padding:30px 32px 10px"><div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#9A1219">BlackSheep Digital Works</div>'
     . '<h1 style="margin:8px 0 0;font-size:26px;font-weight:normal;color:#111">' . $e($title) . '</h1></td></tr>'

@@ -223,3 +223,6 @@ html.bsg.bss-on[data-glass] .pc :is(h3,.price){font-family:var(--display)!import
 html.bsg.bss-on[data-glass] .card{border-radius:22px!important;border:0!important;box-shadow:inset 0 0 0 1px var(--grim),var(--ghi),var(--gsh)!important;background:var(--gglass),var(--gbase)!important}
 html.bsg.bss-on[data-glass] .card img{border-radius:22px 22px 0 0}
 @media (max-width:820px){html.bsg.bss-on[data-glass] .bss-dock{background:var(--gglass),color-mix(in srgb,var(--gsolid) 94%,transparent)!important}}
+/* official crimson and gold logo (Dec 5): it carries its own dark background */
+html.bsg.bss-on[data-glass] .logo-foot{width:280px!important;max-width:100%;padding:0!important;background:#231A1A!important;border-radius:16px!important;box-shadow:inset 0 0 0 1px rgba(229,193,123,.25),var(--gsh)!important}
+html.bsg.bss-on[data-glass] .logo-full{padding:0!important;background:#231A1A!important;border-radius:20px!important}

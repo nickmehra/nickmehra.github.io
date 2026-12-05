@@ -105,7 +105,7 @@ def footer_html(up):
     legal = [(up + 'privacy/', 'Privacy &amp; data', ''), (up + 'terms/', 'Terms of service', ''), (up + 'disclaimer/', 'Disclaimer', ''),
              (up + 'accessibility/', 'Accessibility', ''), (up + 'comments-admin.php', 'Admin', ' rel="nofollow"')]
     return ('<footer>\n  <div class="wrap">\n    <div class="fgrid">\n'
-            '      <div class="fbrand"><a class="ram-link" href="' + up + '#home" aria-label="BlackSheep Digital Works home"><img class="logo-foot" src="' + up + 'img/logo.png" alt="BlackSheep Digital Works"></a>'
+            '      <div class="fbrand"><a class="ram-link" href="' + up + '#home" aria-label="BlackSheep Digital Works home"><img class="logo-foot" src="' + up + 'img/logo.png?v=2" alt="BlackSheep Digital Works"></a>'
             '<p>Real estate, dealership and event media from Pickering to Kingston, north to Peterborough.</p>'
             '<p class="fcontact"><a href="tel:+16478883098">647.888.3098</a><a href="mailto:nic.mehra@gmail.com">nic.mehra@gmail.com</a></p></div>\n'
             '      ' + col('Studio', studio) + col('Services', services) + col('Book', book) + '\n    </div>\n'
@@ -152,20 +152,20 @@ def page(title, desc, canonical, body, depth, og_image, extra_head=''):
 <meta property="og:type" content="article"><meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}/{og_image}">
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="{up}fonts/fonts.css">
 <script>try{{var t=localStorage.getItem('bs-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}}catch(e){{}}</script>
 <style>{CSS}{FOOTER_CSS}</style>
 <link rel="alternate" type="application/rss+xml" title="The BlackSheep Journal" href="{SITE}/journal/feed.xml">
 <meta name="twitter:card" content="summary_large_image">
 {extra_head}
-<link rel="stylesheet" href="/suite/suite.css?v=4"><link rel="stylesheet" href="/suite/glass.css?v=2"><script src="/suite/glass.js?v=2"></script>
+<link rel="stylesheet" href="/suite/suite.css?v=4"><link rel="stylesheet" href="/suite/glass.css?v=3"><script src="/suite/glass.js?v=2"></script>
 </head>
 <body>
 <header>
   <div class="wrap bar">
     <a class="brand lk" href="{up}#home" aria-label="BlackSheep Digital Works home">
-      <img src="{up}img/ram.png" alt="">
+      <img src="{up}img/ram.png?v=2" alt="">
       <span class="wm"><b>BlackSheep</b><span>Digital Works</span></span>
     </a>
     <nav aria-label="Main">
