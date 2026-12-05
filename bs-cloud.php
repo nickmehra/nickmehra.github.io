@@ -7,9 +7,13 @@ require_once __DIR__ . '/bs-lib.php';
 const BS_BOOKINGS_URL = 'https://bs-bookings.nic-mehra.workers.dev';
 
 function bs_cf_keypair() {
+  static $kp = null; if ($kp) return $kp;
   $f = bs_dir() . '/booking-ed25519.key';
-  if (!is_file($f)) { @file_put_contents($f, bin2hex(sodium_crypto_sign_keypair())); @chmod($f, 0600); }
-  return hex2bin(trim((string)file_get_contents($f)));
+  if (!is_file($f) || strlen(trim((string)@file_get_contents($f))) !== SODIUM_CRYPTO_SIGN_KEYPAIRBYTES * 2) {
+    if (file_put_contents($f, bin2hex(sodium_crypto_sign_keypair()), LOCK_EX) === false) throw new RuntimeException('cannot save booking key');
+    @chmod($f, 0600);
+  }
+  return $kp = hex2bin(trim((string)file_get_contents($f)));
 }
 function bs_cf_public_b64() { return base64_encode(sodium_crypto_sign_publickey(bs_cf_keypair())); }
 
