@@ -12,7 +12,7 @@ window.CHAT_KB = {
   escalateKnown: 'I’ve passed that to Nick too. He’ll follow up at {c}.',
   thanksContact: 'Thank you. Nick has your message and will get back to you at {c}. Anything else meanwhile?',
   badContact: 'I didn’t catch a valid email or phone number. Could you type it again? (Or type "skip".)',
-  noContact: 'No problem. You can reach Nick at 647.888.3098 or nic.mehra@gmail.com anytime.',
+  noContact: 'No problem. You can reach Nick at nic.mehra@gmail.com anytime.',
   synonyms: [
     ['how much|costs?|pricing|prices|rates?|fees?|charges?', 'price'],
     ['book|booking|hire|schedule|reserve|appointment|availability', 'book'],
@@ -30,7 +30,7 @@ window.CHAT_KB = {
     { k: ['book|price|quote|shoot|listing|real estate|dealer|event'], a: 'Shoots are booked through BlackSheep Digital Works. You’ll find packages, prices and an instant quote at [blacksheepdigitalworks.ca/pricing](https://blacksheepdigitalworks.ca/pricing/), and the booking form on the [BlackSheep homepage](https://blacksheepdigitalworks.ca/#booking). Real estate packages start at $299 before HST.', chips: ['Contact Nick', 'See the work'] },
     { k: ['work'], a: 'See portraits on the [portraits page](/portraits/) and recent coverage on the [work page](/work/). More is on Instagram at [@BlackSheepDigitalWorks](https://www.instagram.com/blacksheepdigitalworks/).' },
     { k: ['journal'], a: 'Nick writes a short personal [journal](/journal/) here, and BlackSheep publishes a [journal on listing media](https://blacksheepdigitalworks.ca/journal/). You can comment on journal entries; comments appear once approved.' },
-    { k: ['contact'], a: 'You can reach Nick at 647.888.3098 (call or text) or nic.mehra@gmail.com. Want him to contact you? Type your email or phone number here.' },
+    { k: ['contact'], a: 'You can reach Nick at nic.mehra@gmail.com. Want him to contact you? Type your email or phone number here.' },
     { k: ['where|location|based|live|ontario|toronto|durham|oshawa'], a: 'Nick is based in Ontario. BlackSheep works from Pickering to Kingston and north to Peterborough, plus the GTA.' },
     { k: ['story|why|leave|left|change|decision|turn'], a: 'In 2026 Nick made the hard decision not to go back to enforcement and started BlackSheep Digital Works instead. He tells it in five chapters on [the story page](/story/).' },
     { k: ['wedding|weddings|bride|marriage'], a: 'BlackSheep doesn\u2019t offer wedding coverage. Event coverage is for festivals, brand activations, corporate and private events, up to 3 hours. [See event packages](https://blacksheepdigitalworks.ca/pricing/).' },

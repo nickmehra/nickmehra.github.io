@@ -112,7 +112,7 @@ PAGES = {
   <h3>What's in place</h3>
   <p>A light and dark mode switch, text descriptions on photos, visible focus outlines for keyboard users, and reduced animation when your device asks for less motion.</p>
   <h3>Report a barrier</h3>
-  <p>If something on the site is hard to use, email <a href="mailto:nic.mehra@gmail.com">nic.mehra@gmail.com</a> or call 647.888.3098. Tell me the page and what happened, and I'll work on a fix or get you the content another way.</p>
+  <p>If something on the site is hard to use, email <a href="mailto:nic.mehra@gmail.com">nic.mehra@gmail.com</a>. Tell me the page and what happened, and I'll work on a fix or get you the content another way.</p>
 </div></div></section>'''),
 }
 
