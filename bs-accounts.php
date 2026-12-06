@@ -19,13 +19,13 @@ function bs_acc_key() {
 }
 /* AES-256-GCM through OpenSSL (Hostinger's PHP has no libsodium). Format: base64("G1" + 12-byte IV + 16-byte tag + ciphertext).
    Older libsodium blobs are still read when the extension happens to be present. */
-function bs_seal($plain, $key) {
+function bs_acc_seal($plain, $key) {
   $iv = random_bytes(12); $tag = '';
   $ct = openssl_encrypt($plain, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, 'bsacc', 16);
   if ($ct === false) throw new RuntimeException('encrypt failed');
   return base64_encode('G1' . $iv . $tag . $ct);
 }
-function bs_open($blob, $key) {
+function bs_acc_open($blob, $key) {
   $raw = base64_decode((string)$blob, true); if ($raw === false || strlen($raw) < 30) return null;
   if (substr($raw, 0, 2) === 'G1') {
     $p = openssl_decrypt(substr($raw, 30), 'aes-256-gcm', $key, OPENSSL_RAW_DATA, substr($raw, 2, 12), substr($raw, 14, 16), 'bsacc');
@@ -37,8 +37,8 @@ function bs_open($blob, $key) {
   }
   return null;
 }
-function bs_enc($data) { return bs_seal(json_encode($data, JSON_UNESCAPED_UNICODE), bs_acc_key()); }
-function bs_dec($blob) { $p = bs_open($blob, bs_acc_key()); return $p === null ? null : json_decode($p, true); }
+function bs_enc($data) { return bs_acc_seal(json_encode($data, JSON_UNESCAPED_UNICODE), bs_acc_key()); }
+function bs_dec($blob) { $p = bs_acc_open($blob, bs_acc_key()); return $p === null ? null : json_decode($p, true); }
 function bs_acc_id($email) { return hash_hmac('sha256', strtolower(trim($email)), bs_secret() . '|acc'); }
 function bs_acc_file($id) { return bs_acc_dir() . '/' . preg_replace('~[^a-f0-9]~', '', $id) . '.bin'; }
 function bs_acc_load($email) { return bs_acc_load_id(bs_acc_id($email)); }
@@ -186,7 +186,7 @@ function bs_backup_key() {
 function bs_backup_daily() {
   $all = [];
   foreach (glob(bs_acc_dir() . '/*.bin') ?: [] as $f) { if (basename($f) === 'bookings.bin') continue; $a = bs_dec(file_get_contents($f)); if ($a) $all[] = $a; }
-  $blob = bs_seal(json_encode(['at' => time(), 'accounts' => $all]), hex2bin(bs_backup_key()));
+  $blob = bs_acc_seal(json_encode(['at' => time(), 'accounts' => $all]), hex2bin(bs_backup_key()));
   $name = 'bs-accounts-backup-' . date('Y-m-d') . '.enc';
   bs_mail(BS_OWNER_EMAIL, 'BSACC-BACKUP ' . date('Y-m-d') . ' (' . count($all) . ' accounts, encrypted)',
     bs_email_shell('Encrypted account backup', '<p>Daily encrypted backup of client accounts (' . count($all) . '). It is filed automatically in Google Drive. It can only be opened with your backup key.</p>'),
