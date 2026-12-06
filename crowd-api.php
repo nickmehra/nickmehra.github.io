@@ -5,8 +5,10 @@
  * Self contained: PHP 8 with PDO SQLite (standard on Hostinger). The database lives in the site's private folder
  * (blacksheep-private/viatrix, outside the web root, as bs-lib.php does), or a blocked _private folder if it can't be.
  *
- * Privacy: no account, name, email or IP is stored. Each phone sends a random code that changes every day; it is kept
- * only to stop one phone voting twice or flooding reports, and probes are deleted after 14 days.
+ * Privacy: no account, name, email or IP is stored. Reports and votes carry a random code that changes every day (to stop
+ * one phone voting twice or flooding reports); speed readings carry one that changes every 15 minutes. Readings are
+ * deleted after 24 hours; before that their speeds alone (no code, no time) are folded into each road square's
+ * "usual speed" list, which can't identify anyone.
  *
  * Actions (POST JSON): crowd_report, crowd_near, crowd_vote, crowd_probe, crowd_flow
  *
@@ -37,6 +39,7 @@ $db->exec("CREATE TABLE IF NOT EXISTS votes (rid INTEGER, code TEXT, PRIMARY KEY
 $db->exec("CREATE TABLE IF NOT EXISTS probes (cell TEXT, hb INTEGER, lat REAL, lon REAL, speed REAL, at INTEGER, code TEXT)");
 $db->exec("CREATE INDEX IF NOT EXISTS p_cell ON probes(cell, hb, at)");
 $db->exec("CREATE INDEX IF NOT EXISTS p_pos ON probes(lat, lon, at)");
+$db->exec("CREATE TABLE IF NOT EXISTS usual (cell TEXT, hb INTEGER, speeds TEXT, PRIMARY KEY(cell, hb))");
 
 $db->exec("CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, place TEXT, name TEXT, lat REAL, lon REAL, author TEXT, up INTEGER, cats TEXT, tags TEXT, note TEXT, nick TEXT, at INTEGER, visit INTEGER, state TEXT DEFAULT 'live', flags REAL DEFAULT 0, helpful INTEGER DEFAULT 0)");
 $db->exec("CREATE INDEX IF NOT EXISTS rv_place ON reviews(place, state, at)");
@@ -50,10 +53,21 @@ function num($v, $lo, $hi) { return is_numeric($v) && $v >= $lo && $v <= $hi; }
 function out($a) { echo json_encode($a); exit; }
 $code = substr(preg_replace('/[^a-f0-9-]/i', '', $in['code'] ?? ''), 0, 40);
 
-// housekeeping, about once in 50 calls
-if (mt_rand(1, 50) === 1) {
+// housekeeping at most once every 10 minutes, on the next call after that (so nothing outlives its limit by much)
+$hk = "$dir/housekeeping.txt";
+if (!is_file($hk) || filemtime($hk) < $now - 600) {
+    @touch($hk);
     $db->exec("DELETE FROM reports WHERE at + ttl * 60 < $now OR down >= up + 3");
-    $db->exec("DELETE FROM probes WHERE at < " . ($now - 14 * 86400));
+    // fold readings older than 24 hours into each square's usual speeds (speeds only, last 200), then delete them
+    $old = $db->query("SELECT cell, hb, GROUP_CONCAT(speed) s FROM probes WHERE at < " . ($now - 86400) . " GROUP BY cell, hb")->fetchAll(PDO::FETCH_ASSOC);
+    $get = $db->prepare("SELECT speeds FROM usual WHERE cell = ? AND hb = CAST(? AS INTEGER)");
+    $put = $db->prepare("INSERT OR REPLACE INTO usual (cell, hb, speeds) VALUES (?, CAST(? AS INTEGER), ?)");
+    foreach ($old as $o) {
+        $get->execute([$o['cell'], $o['hb']]); $cur = $get->fetchColumn();
+        $all = array_merge($cur ? explode(',', $cur) : [], array_map(fn($v) => (string)round((float)$v, 1), explode(',', $o['s'])));
+        $put->execute([$o['cell'], $o['hb'], implode(',', array_slice($all, -200))]);
+    }
+    $db->exec("DELETE FROM probes WHERE at < " . ($now - 86400));
 }
 
 switch ($act) {
@@ -104,12 +118,14 @@ case 'crowd_flow':
     $q = $db->prepare("SELECT cell, hb, AVG(lat) la, AVG(lon) lo, AVG(speed) v, COUNT(DISTINCT code) n FROM probes
         WHERE lat BETWEEN CAST(? AS REAL) AND CAST(? AS REAL) AND lon BETWEEN CAST(? AS REAL) AND CAST(? AS REAL) AND at > CAST(? AS INTEGER) GROUP BY cell, hb HAVING n >= 2 LIMIT 2000");
     $q->execute([+$in['lat'] - $dl, +$in['lat'] + $dl, +$in['lon'] - $dn, +$in['lon'] + $dn, $now - 600]);
-    $usual = $db->prepare("SELECT speed FROM probes WHERE cell = ? AND hb = CAST(? AS INTEGER) AND at > CAST(? AS INTEGER) ORDER BY speed DESC LIMIT 1 OFFSET (SELECT COUNT(*) / 7 FROM probes WHERE cell = ? AND hb = CAST(? AS INTEGER) AND at > CAST(? AS INTEGER))");
+    $usual = $db->prepare("SELECT speeds FROM usual WHERE cell = ? AND hb = CAST(? AS INTEGER)");
+    $recent = $db->prepare("SELECT GROUP_CONCAT(speed) FROM probes WHERE cell = ? AND hb = CAST(? AS INTEGER)");
     $slow = [];
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $c) {
-        $since = $now - 14 * 86400;
-        $usual->execute([$c['cell'], $c['hb'], $since, $c['cell'], $c['hb'], $since]);
-        $free = +($usual->fetchColumn() ?: 0);                      // about the 85th percentile speed of that square
+        $usual->execute([$c['cell'], $c['hb']]); $recent->execute([$c['cell'], $c['hb']]);
+        $sp = array_map('floatval', array_filter(array_merge(explode(',', (string)$usual->fetchColumn()), explode(',', (string)$recent->fetchColumn())), 'strlen'));
+        if (count($sp) < 6) continue;
+        rsort($sp); $free = $sp[(int)floor(count($sp) / 7)];         // about the 85th percentile speed of that square
         if ($free < 8) continue;                                    // not enough history, or a slow street anyway
         $s = 1 - (+$c['v'] / $free);
         if ($s >= .3) $slow[] = ['lat' => +$c['la'], 'lon' => +$c['lo'], 'heading' => $c['hb'] * 45 + 22.5, 'slow' => round(min(1, $s), 2)];

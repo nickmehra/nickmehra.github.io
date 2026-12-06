@@ -17,6 +17,12 @@
  *   9. Trust grows by one for each note that stays up 7 days without flags, up to 5.
  *  10. Legal reports (defamation, privacy, "I own this business") hide the note at once and email the owner,
  *      the one step the law expects a person to look at.
+ *
+ * Names (Dec 6 2026, Nick): a signed in Viatrix user's review shows their in app username (the Viatrix profile name,
+ * or the account username) with a verified check, since every Viatrix account proved its email (sign in code, or
+ * Google with a verified email). They can choose "Post as Viatrix driver" instead and keep the check. Not signed in:
+ * "Viatrix driver", no check. The name is looked up when reviews are shown, so a renamed account shows its new name and a deleted
+ * account's reviews fall back to "Viatrix driver". Signed in, one review per place per account across phones.
  */
 if (!function_exists('out')) { http_response_code(404); exit; }
 
@@ -93,13 +99,41 @@ function rv_check_note($note, $dir, &$why) {
     return trim($note);
 }
 
+// the signed in account behind the request, if the app sent its sign in token (same token as app-api.php)
+function rv_account() {
+    $h = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+    if ($h === '' || !is_file(__DIR__ . '/bs-accounts.php')) return null;
+    require_once __DIR__ . '/bs-accounts.php';
+    [$a] = bs_dev_auth();
+    return $a ?: null;
+}
+// the account behind a review: null if it no longer exists; name is the in app username (filtered like a note) or null
+function rv_public_name($accId, $dir) {
+    static $cache = [];
+    if (array_key_exists($accId, $cache)) return $cache[$accId];
+    if (!function_exists('bs_acc_load_id')) { if (!is_file(__DIR__ . '/bs-accounts.php')) return $cache[$accId] = null; require_once __DIR__ . '/bs-accounts.php'; }
+    $a = bs_acc_load_id($accId);
+    if (!$a) return $cache[$accId] = null;
+    $nav = $a['nav'] ?? [];
+    $w = '';
+    foreach ([trim((string)($nav['username'] ?? '')), trim((string)($a['username'] ?? ''))] as $n) {
+        $n = mb_substr(preg_replace('/[\x00-\x1F\x7F<>]+/u', '', $n), 0, 30);
+        if ($n !== '' && strpos($n, '@') === false && rv_check_note($n, '', $w) === $n)
+            return $cache[$accId] = ['ok' => true, 'name' => $n, 'font' => (string)($nav['font'] ?? ''), 'color' => (int)($nav['color'] ?? 0), 'avatar' => (string)($nav['avatar'] ?? '')];
+    }
+    return $cache[$accId] = ['ok' => true, 'name' => null];   // a real, verified account with no name that can be shown
+}
+
 function rv_mail_owner($subject, $body) {
     // the site's own contact address; Hostinger's PHP mail() sends from the domain
     @mail('info@blacksheepdigitalworks.ca', $subject, $body, "From: Viatrix <no-reply@blacksheepdigitalworks.ca>\r\n");
 }
 
 function reviews($db, $act, $in, $dir, $now) {
-    $author = rv_author($in, $dir);
+    try { $db->exec("ALTER TABLE reviews ADD COLUMN acc TEXT DEFAULT ''"); $db->exec("ALTER TABLE reviews ADD COLUMN showname INTEGER DEFAULT 1"); } catch (Exception $e) {}
+    $acc = rv_account(); $accId = $acc ? bs_acc_id($acc['email']) : '';
+    // signed in: the account is the author on every phone; otherwise the install
+    $author = $accId !== '' ? hash('sha256', rv_salt($dir) . '|acc|' . $accId) : rv_author($in, $dir);
     $place = substr(preg_replace('/[^A-Za-z0-9:,._-]/', '', $in['place'] ?? ''), 0, 80);
     $CATS = ['food','service','clean','value','parking','washrooms','access','wait','staff','atmosphere','fuel','truck'];
 
@@ -129,9 +163,8 @@ function reviews($db, $act, $in, $dir, $now) {
         if ($note !== '' && $au['muted_until'] > $now) out(['ok' => false, 'error' => 'Notes are paused on this phone for now. Thumbs and tags still count.', 'muted' => true]);
         $why = ''; $clean = rv_check_note($note, $dir, $why);
         if ($clean === null) out(['ok' => false, 'error' => $why]);
-        $nick = trim(preg_replace('/[^\p{L}\p{N} .\'-]/u', '', (string)($in['nick'] ?? '')));
-        $nick = mb_substr($nick, 0, 20); $w = '';
-        if ($nick !== '' && rv_check_note($nick, $dir, $w) !== $nick) $nick = '';
+        $nick = '';   // no free typed names: only a signed in account's username is shown (no look alike impersonation)
+        $show = ($accId !== '' && (!isset($in['show_name']) || !empty($in['show_name']))) ? 1 : 0;
         // the same note pasted at three or more places in a week is spam
         if ($clean !== '') {
             $d = $db->prepare("SELECT COUNT(*) FROM reviews WHERE author = ? AND note = ? AND place != ? AND at > CAST(? AS INTEGER)");
@@ -139,21 +172,24 @@ function reviews($db, $act, $in, $dir, $now) {
         }
         // one review per place: a new one replaces the old
         $db->prepare("DELETE FROM reviews WHERE author = ? AND place = ?")->execute([$author, $place]);
-        $db->prepare("INSERT INTO reviews (place, name, lat, lon, author, up, cats, tags, note, nick, at, visit) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
-           ->execute([$place, mb_substr((string)($in['name'] ?? ''), 0, 80), +$in['lat'], +$in['lon'], $author, $up, json_encode($cats), $tags, $clean, $nick, $now, $visit]);
+        $db->prepare("INSERT INTO reviews (place, name, lat, lon, author, up, cats, tags, note, nick, at, visit, acc, showname) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+           ->execute([$place, mb_substr((string)($in['name'] ?? ''), 0, 80), +$in['lat'], +$in['lon'], $author, $up, json_encode($cats), $tags, $clean, $nick, $now, $visit, $accId, $show]);
         out(['ok' => true, 'id' => (string)$db->lastInsertId(), 'note' => $clean, 'masked' => $clean !== $note]);
 
     case 'rev_place':
         if ($place === '') out(['ok' => false]);
         $since = $now - 365 * 86400;   // the last 12 months, like the big map apps
-        $q = $db->prepare("SELECT id, author, up, cats, tags, note, nick, at, state, helpful FROM reviews WHERE place = ? AND at > CAST(? AS INTEGER) AND state != 'fake' ORDER BY at DESC LIMIT 500");
+        $q = $db->prepare("SELECT id, author, up, cats, tags, note, nick, at, state, helpful, acc, showname FROM reviews WHERE place = ? AND at > CAST(? AS INTEGER) AND state != 'fake' ORDER BY at DESC LIMIT 500");
         $q->execute([$place, $since]); $rows = $q->fetchAll(PDO::FETCH_ASSOC);
         $total = count($rows); $ups = 0; $cat = []; $tag = []; $list = [];
         foreach ($rows as $r) {
             $ups += $r['up'];
             foreach (json_decode($r['cats'], true) ?: [] as $k => $v) { $cat[$k][0] = ($cat[$k][0] ?? 0) + ($v > 0 ? 1 : 0); $cat[$k][1] = ($cat[$k][1] ?? 0) + 1; }
             foreach (array_filter(explode(',', $r['tags'])) as $t) $tag[$t] = ($tag[$t] ?? 0) + 1;
-            if ($r['state'] === 'live' && $r['note'] !== '') $list[] = ['id' => (string)$r['id'], 'who' => rv_token($r['author'], $dir), 'nick' => $r['nick'] ?: 'Viatrix driver',
+            $pa = ($r['state'] === 'live' && $r['note'] !== '' && $r['acc'] !== '') ? rv_public_name($r['acc'], $dir) : null;
+            $pn = ($pa && $r['showname'] && $pa['name'] !== null) ? $pa : null;
+            if ($r['state'] === 'live' && $r['note'] !== '') $list[] = ['id' => (string)$r['id'], 'who' => rv_token($r['author'] . '|' . $r['showname'], $dir),   // a named and an unnamed review never share a token
+                'nick' => $pn['name'] ?? 'Viatrix driver', 'verified' => $pa !== null, 'font' => $pn['font'] ?? '', 'color' => $pn['color'] ?? 0, 'avatar' => $pn['avatar'] ?? '',
                 'up' => (bool)$r['up'], 'tags' => array_values(array_filter(explode(',', $r['tags']))), 'note' => $r['note'], 'at' => +$r['at'], 'helpful' => +$r['helpful'], 'mine' => $author !== '' && $r['author'] === $author];
         }
         // helpful notes first, newer ones break ties
