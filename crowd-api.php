@@ -40,6 +40,9 @@ $db->exec("CREATE TABLE IF NOT EXISTS probes (cell TEXT, hb INTEGER, lat REAL, l
 $db->exec("CREATE INDEX IF NOT EXISTS p_cell ON probes(cell, hb, at)");
 $db->exec("CREATE INDEX IF NOT EXISTS p_pos ON probes(lat, lon, at)");
 $db->exec("CREATE TABLE IF NOT EXISTS usual (cell TEXT, hb INTEGER, speeds TEXT, PRIMARY KEY(cell, hb))");
+// Dec 6 2026: business details from Viatrix drivers: arrivals (place, weekday, hour only) and two tap answers
+$db->exec("CREATE TABLE IF NOT EXISTS biz_arr (place TEXT, dow INTEGER, hr INTEGER, wk INTEGER, code TEXT, PRIMARY KEY(place, wk, dow, hr, code))");
+$db->exec("CREATE TABLE IF NOT EXISTS biz_ans (place TEXT, q TEXT, a TEXT, at INTEGER, code TEXT, PRIMARY KEY(place, q, code))");
 
 $db->exec("CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, place TEXT, name TEXT, lat REAL, lon REAL, author TEXT, up INTEGER, cats TEXT, tags TEXT, note TEXT, nick TEXT, at INTEGER, visit INTEGER, state TEXT DEFAULT 'live', flags REAL DEFAULT 0, helpful INTEGER DEFAULT 0)");
 $db->exec("CREATE INDEX IF NOT EXISTS rv_place ON reviews(place, state, at)");
@@ -131,6 +134,37 @@ case 'crowd_flow':
         if ($s >= .3) $slow[] = ['lat' => +$c['la'], 'lon' => +$c['lo'], 'heading' => $c['hb'] * 45 + 22.5, 'slow' => round(min(1, $s), 2)];
     }
     out(['slow' => $slow]);
+
+// ---------------- business details (Dec 6 2026) ----------------
+// arrivals: only the place, the weekday and the hour (local time sent by the phone), the week number and the daily code
+// (so one phone counts once an hour); kept 8 weeks. Answers: one per place and question per daily code, kept 90 days.
+case 'biz_arrive':
+    $place = substr(preg_replace('/[^A-Za-z0-9:,._-]/', '', $in['place'] ?? ''), 0, 80);
+    if ($place === '' || $code === '' || !num($in['dow'] ?? null, 0, 6) || !num($in['hr'] ?? null, 0, 23)) out(['ok' => false]);
+    $db->prepare("INSERT OR IGNORE INTO biz_arr (place, dow, hr, wk, code) VALUES (?, CAST(? AS INTEGER), CAST(? AS INTEGER), CAST(? AS INTEGER), ?)")
+       ->execute([$place, (int)$in['dow'], (int)$in['hr'], intdiv($now, 604800), $code]);
+    if (mt_rand(1, 30) === 1) { $db->exec("DELETE FROM biz_arr WHERE wk < " . (intdiv($now, 604800) - 8)); $db->exec("DELETE FROM biz_ans WHERE at < " . ($now - 90 * 86400)); }
+    out(['ok' => true]);
+case 'biz_answer':
+    $place = substr(preg_replace('/[^A-Za-z0-9:,._-]/', '', $in['place'] ?? ''), 0, 80);
+    $Q = ['open' => ['yes', 'no'], 'parking' => ['easy', 'busy', 'paid', 'truck']];
+    $q = $in['q'] ?? ''; $a = $in['a'] ?? '';
+    if ($place === '' || $code === '' || !isset($Q[$q]) || !in_array($a, $Q[$q], true)) out(['ok' => false]);
+    $db->prepare("INSERT OR REPLACE INTO biz_ans (place, q, a, at, code) VALUES (?, ?, ?, ?, ?)")->execute([$place, $q, $a, $now, $code]);
+    out(['ok' => true]);
+case 'biz_info':
+    $place = substr(preg_replace('/[^A-Za-z0-9:,._-]/', '', $in['place'] ?? ''), 0, 80);
+    if ($place === '' || !num($in['dow'] ?? null, 0, 6)) out(['ok' => false]);
+    $t = $db->prepare("SELECT COUNT(*) FROM biz_arr WHERE place = ?"); $t->execute([$place]); $total = (int)$t->fetchColumn();
+    $hours = array_fill(0, 24, 0);
+    if ($total >= 10) {   // too few arrivals say nothing useful, and could point at one person
+        $h = $db->prepare("SELECT hr, COUNT(*) n FROM biz_arr WHERE place = ? AND dow = CAST(? AS INTEGER) GROUP BY hr"); $h->execute([$place, (int)$in['dow']]);
+        foreach ($h->fetchAll(PDO::FETCH_ASSOC) as $r) $hours[(int)$r['hr']] = (int)$r['n'];
+    }
+    $ans = [];
+    $q = $db->prepare("SELECT q, a, COUNT(*) n FROM biz_ans WHERE place = ? AND at > CAST(? AS INTEGER) GROUP BY q, a"); $q->execute([$place, $now - 90 * 86400]);
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) if ((int)$r['n'] >= 3) $ans[$r['q']][$r['a']] = (int)$r['n'];
+    out(['ok' => true, 'arrivals' => $total, 'hours' => $total >= 10 ? $hours : null, 'answers' => (object)$ans]);
 
 // ---------------- reviews ----------------
 case 'rev_submit':
