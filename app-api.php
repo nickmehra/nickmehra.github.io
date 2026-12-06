@@ -6,6 +6,7 @@
 //   POST {action:"trip_send", email, token, trip:{title,date,rows,stops}, [copy]} -> emails a signed letterhead PDF (nothing stored)
 //   POST {action:"trip_pdf", email, token, trip} -> the same signed PDF, returned (reprints from the app's last 14 days)
 //   POST {action:"login", email, code, device, [first,last,phone,title,username,consent]}
+//   POST {action:"google", id_token, device, [first,last,phone,title,username,consent]} -> {token} or {create:true,email,first,last}
 //        -> {token}; creates the account in the same step when it doesn't exist yet
 //   Bearer token:
 //   GET  ?me                                           -> profile + upcoming bookings (start time, address, arrival)
@@ -101,6 +102,39 @@ if ($act === 'send_code' || $act === 'login') {
   $r = bs_code_check($email, $in['code'] ?? '');
   if ($r !== 'ok') bs_json(['error' => ['wrong' => 'That code doesn\'t match.', 'expired' => 'That code has expired.', 'locked' => 'Too many tries. Request a new code.'][$r]], 422);
   if (!$a) $a = bs_acc_create($email, $f, !empty($in['marketing']));
+  $tok = bs_dev_issue($a, bs_clean($in['device'] ?? 'Phone', 40)); bs_acc_save($a);
+  bs_json(['ok' => true, 'token' => $tok, 'owner' => bs_is_owner($a)]);
+}
+
+// ---- Sign in with Google (Dec 5 2026): the app sends the Google ID token it got from the phone's own Google account
+// picker. Google confirms the token here (audience = the Viatrix web client, issuer, expiry, verified email); the
+// account is then found or created exactly like an emailed code sign in. Nothing from Google is stored except the
+// email, name and the details the user types in. ----
+const BS_GOOGLE_CLIENT_IDS = ['999809960768-ec6ls16pofku5q425g9kelcndiaus991.apps.googleusercontent.com'];
+if ($act === 'google') {
+  if (!bs_rate_ok('google', 200, 3600)) bs_json(['error' => 'Too many sign ins right now. Please try again in a few minutes.'], 429);
+  $idt = (string)($in['id_token'] ?? '');
+  if ($idt === '' || strlen($idt) > 4096 || !preg_match('~^[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+$~', $idt)) bs_json(['error' => 'Google sign in did not finish. Please try again.'], 422);
+  $raw = @file_get_contents('https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($idt), false,
+    stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]));
+  $g = $raw ? json_decode($raw, true) : null;
+  $verified = isset($g['email_verified']) && ($g['email_verified'] === true || $g['email_verified'] === 'true');
+  if (!is_array($g) || !in_array($g['aud'] ?? '', BS_GOOGLE_CLIENT_IDS, true)
+      || !in_array($g['iss'] ?? '', ['accounts.google.com', 'https://accounts.google.com'], true)
+      || (int)($g['exp'] ?? 0) < time() || !$verified)
+    bs_json(['error' => 'Google could not confirm this account. Please try again.'], 401);
+  $email = strtolower(bs_clean($g['email'] ?? '', 120));
+  if (!filter_var($email, FILTER_VALIDATE_EMAIL)) bs_json(['error' => 'Google did not share an email for this account.'], 422);
+  $a = bs_acc_load($email);
+  if (!$a) {
+    // first time: the app shows the sign up details (name filled in from Google) and sends them back with the same token
+    if (empty($in['consent'])) bs_json(['ok' => true, 'create' => true, 'email' => $email,
+      'first' => bs_clean($g['given_name'] ?? '', 60), 'last' => bs_clean($g['family_name'] ?? '', 60)]);
+    [$err, $f] = bs_acc_fields($in);
+    if ($err) bs_json(['error' => 'Please check your ' . implode(', ', $err) . '.', 'create' => true], 422);
+    if (!bs_username_free($f['username'])) bs_json(['error' => 'That username is taken.', 'create' => true], 409);
+    $a = bs_acc_create($email, $f, !empty($in['marketing']));
+  }
   $tok = bs_dev_issue($a, bs_clean($in['device'] ?? 'Phone', 40)); bs_acc_save($a);
   bs_json(['ok' => true, 'token' => $tok, 'owner' => bs_is_owner($a)]);
 }
