@@ -1,0 +1,108 @@
+<?php
+/*
+ * Viatrix crowd data (Dec 6 2026): hazard reports and live speeds from Viatrix's own drivers, Waze style.
+ * Goes in the website root of blacksheepdigitalworks.ca (branch `blacksheep`) as /crowd-api.php.
+ * Self contained: PHP 8 with PDO SQLite (standard on Hostinger). The database lives in the site's private folder
+ * (blacksheep-private/viatrix, outside the web root, as bs-lib.php does), or a blocked _private folder if it can't be.
+ *
+ * Privacy: no account, name, email or IP is stored. Each phone sends a random code that changes every day; it is kept
+ * only to stop one phone voting twice or flooding reports, and probes are deleted after 14 days.
+ *
+ * Actions (POST JSON): crowd_report, crowd_near, crowd_vote, crowd_probe, crowd_flow
+ */
+header('Content-Type: application/json');
+header('Cache-Control: no-store');
+$in = json_decode(file_get_contents('php://input'), true) ?: [];
+$act = $in['action'] ?? '';
+
+// same private folder as the site's other server files (bs-lib.php): outside the web root, or blocked if it can't be
+$dir = dirname(__DIR__) . '/blacksheep-private/viatrix';
+if (!is_dir($dir) && !@mkdir($dir, 0750, true)) $dir = __DIR__ . '/_private/viatrix';
+if (!is_dir($dir)) @mkdir($dir, 0750, true);
+if (strpos($dir, __DIR__) === 0 && !is_file(dirname($dir) . '/.htaccess')) @file_put_contents(dirname($dir) . '/.htaccess', "Require all denied\n");
+$db = new PDO("sqlite:$dir/crowd.sqlite");
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->exec("PRAGMA journal_mode=WAL");
+// PDO's execute([...]) sends every value as text, so numeric placeholders are CAST in the SQL below
+$db->exec("CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, lat REAL, lon REAL, heading REAL, at INTEGER, ttl INTEGER, up INTEGER DEFAULT 0, down INTEGER DEFAULT 0, code TEXT)");
+$db->exec("CREATE INDEX IF NOT EXISTS r_pos ON reports(lat, lon)");
+$db->exec("CREATE TABLE IF NOT EXISTS votes (rid INTEGER, code TEXT, PRIMARY KEY(rid, code))");
+$db->exec("CREATE TABLE IF NOT EXISTS probes (cell TEXT, hb INTEGER, lat REAL, lon REAL, speed REAL, at INTEGER, code TEXT)");
+$db->exec("CREATE INDEX IF NOT EXISTS p_cell ON probes(cell, hb, at)");
+$db->exec("CREATE INDEX IF NOT EXISTS p_pos ON probes(lat, lon, at)");
+
+$KINDS = ['crash'=>90,'police'=>45,'hazard'=>60,'pothole'=>10080,'stalled'=>60,'construction'=>4320,'closure'=>360,'ice'=>360,'flood'=>360,'camera'=>43200,'traffic'=>30,'animal'=>30];
+$now = time();
+function num($v, $lo, $hi) { return is_numeric($v) && $v >= $lo && $v <= $hi; }
+function out($a) { echo json_encode($a); exit; }
+$code = substr(preg_replace('/[^a-f0-9-]/i', '', $in['code'] ?? ''), 0, 40);
+
+// housekeeping, about once in 50 calls
+if (mt_rand(1, 50) === 1) {
+    $db->exec("DELETE FROM reports WHERE at + ttl * 60 < $now OR down >= up + 3");
+    $db->exec("DELETE FROM probes WHERE at < " . ($now - 14 * 86400));
+}
+
+switch ($act) {
+case 'crowd_report':
+    $k = $in['kind'] ?? '';
+    if (!isset($KINDS[$k]) || !num($in['lat'] ?? null, -90, 90) || !num($in['lon'] ?? null, -180, 180) || $code === '') out(['ok' => false]);
+    // one phone: at most 20 reports an hour
+    $n = $db->prepare("SELECT COUNT(*) FROM reports WHERE code = ? AND at > CAST(? AS INTEGER)"); $n->execute([$code, $now - 3600]);
+    if ($n->fetchColumn() >= 20) out(['ok' => false, 'error' => 'slow down']);
+    // the same kind already reported within 150 m: count it as a confirmation instead
+    $lat = +$in['lat']; $lon = +$in['lon']; $d = 0.0015;
+    $q = $db->prepare("SELECT id FROM reports WHERE kind = ? AND lat BETWEEN CAST(? AS REAL) AND CAST(? AS REAL) AND lon BETWEEN CAST(? AS REAL) AND CAST(? AS REAL) AND at + ttl * 60 > CAST(? AS INTEGER) LIMIT 1");
+    $q->execute([$k, $lat - $d, $lat + $d, $lon - $d * 1.5, $lon + $d * 1.5, $now]);
+    if ($id = $q->fetchColumn()) { $db->prepare("UPDATE reports SET up = up + 1, at = ? WHERE id = ?")->execute([$now, $id]); out(['ok' => true, 'id' => (string)$id]); }
+    $db->prepare("INSERT INTO reports (kind, lat, lon, heading, at, ttl, code) VALUES (?,?,?,?,?,?,?)")
+       ->execute([$k, $lat, $lon, num($in['heading'] ?? null, 0, 360) ? +$in['heading'] : 0, $now, $KINDS[$k], $code]);
+    out(['ok' => true, 'id' => (string)$db->lastInsertId()]);
+
+case 'crowd_near':
+    if (!num($in['lat'] ?? null, -90, 90) || !num($in['lon'] ?? null, -180, 180)) out(['reports' => []]);
+    $r = min(50000, max(1000, +($in['r'] ?? 30000))); $dl = $r / 111000; $dn = $dl / max(.2, cos(deg2rad(+$in['lat'])));
+    $q = $db->prepare("SELECT id, kind, lat, lon, heading, at, up, down FROM reports WHERE lat BETWEEN CAST(? AS REAL) AND CAST(? AS REAL) AND lon BETWEEN CAST(? AS REAL) AND CAST(? AS REAL) AND at + ttl * 60 > CAST(? AS INTEGER) AND down < up + 3 ORDER BY at DESC LIMIT 300");
+    $q->execute([+$in['lat'] - $dl, +$in['lat'] + $dl, +$in['lon'] - $dn, +$in['lon'] + $dn, $now]);
+    out(['reports' => array_map(fn($x) => ['id' => (string)$x['id'], 'kind' => $x['kind'], 'lat' => +$x['lat'], 'lon' => +$x['lon'], 'heading' => +$x['heading'], 'at' => +$x['at'], 'up' => +$x['up'], 'down' => +$x['down']], $q->fetchAll(PDO::FETCH_ASSOC))]);
+
+case 'crowd_vote':
+    $id = (int)($in['id'] ?? 0); if (!$id || $code === '') out(['ok' => false]);
+    try { $db->prepare("INSERT INTO votes (rid, code) VALUES (?, ?)")->execute([$id, $code]); } catch (Exception $e) { out(['ok' => true, 'dup' => true]); }
+    if (!empty($in['still'])) $db->prepare("UPDATE reports SET up = up + 1, at = ? WHERE id = ?")->execute([$now, $id]);
+    else $db->prepare("UPDATE reports SET down = down + 1 WHERE id = ?")->execute([$id]);
+    out(['ok' => true]);
+
+case 'crowd_probe':
+    if (!num($in['lat'] ?? null, -90, 90) || !num($in['lon'] ?? null, -180, 180) || !num($in['speed'] ?? null, 0, 90) || $code === '') out(['ok' => false]);
+    // at most one sample every 20 s per phone
+    $n = $db->prepare("SELECT COUNT(*) FROM probes WHERE code = ? AND at > CAST(? AS INTEGER)"); $n->execute([$code, $now - 20]);
+    if ($n->fetchColumn() > 0) out(['ok' => true]);
+    $lat = +$in['lat']; $lon = +$in['lon'];
+    $cell = round($lat, 3) . ',' . round($lon, 3);              // about 100 m squares
+    $hb = (int)floor(((+($in['heading'] ?? 0)) % 360) / 45);    // 8 directions
+    $db->prepare("INSERT INTO probes (cell, hb, lat, lon, speed, at, code) VALUES (?,?,?,?,?,?,?)")->execute([$cell, $hb, $lat, $lon, +$in['speed'], $now, $code]);
+    out(['ok' => true]);
+
+case 'crowd_flow':
+    // slow sections: squares where drivers in the last 10 minutes (2+ phones) are well below that square's usual speed
+    if (!num($in['lat'] ?? null, -90, 90) || !num($in['lon'] ?? null, -180, 180)) out(['slow' => []]);
+    $r = min(50000, max(1000, +($in['r'] ?? 30000))); $dl = $r / 111000; $dn = $dl / max(.2, cos(deg2rad(+$in['lat'])));
+    $q = $db->prepare("SELECT cell, hb, AVG(lat) la, AVG(lon) lo, AVG(speed) v, COUNT(DISTINCT code) n FROM probes
+        WHERE lat BETWEEN CAST(? AS REAL) AND CAST(? AS REAL) AND lon BETWEEN CAST(? AS REAL) AND CAST(? AS REAL) AND at > CAST(? AS INTEGER) GROUP BY cell, hb HAVING n >= 2 LIMIT 2000");
+    $q->execute([+$in['lat'] - $dl, +$in['lat'] + $dl, +$in['lon'] - $dn, +$in['lon'] + $dn, $now - 600]);
+    $usual = $db->prepare("SELECT speed FROM probes WHERE cell = ? AND hb = CAST(? AS INTEGER) AND at > CAST(? AS INTEGER) ORDER BY speed DESC LIMIT 1 OFFSET (SELECT COUNT(*) / 7 FROM probes WHERE cell = ? AND hb = CAST(? AS INTEGER) AND at > CAST(? AS INTEGER))");
+    $slow = [];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $c) {
+        $since = $now - 14 * 86400;
+        $usual->execute([$c['cell'], $c['hb'], $since, $c['cell'], $c['hb'], $since]);
+        $free = +($usual->fetchColumn() ?: 0);                      // about the 85th percentile speed of that square
+        if ($free < 8) continue;                                    // not enough history, or a slow street anyway
+        $s = 1 - (+$c['v'] / $free);
+        if ($s >= .3) $slow[] = ['lat' => +$c['la'], 'lon' => +$c['lo'], 'heading' => $c['hb'] * 45 + 22.5, 'slow' => round(min(1, $s), 2)];
+    }
+    out(['slow' => $slow]);
+
+default:
+    out(['ok' => false, 'error' => 'unknown action']);
+}
