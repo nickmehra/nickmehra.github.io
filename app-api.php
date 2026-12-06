@@ -110,18 +110,49 @@ if ($act === 'send_code' || $act === 'login') {
 // picker. Google confirms the token here (audience = the Viatrix web client, issuer, expiry, verified email); the
 // account is then found or created exactly like an emailed code sign in. Nothing from Google is stored except the
 // email, name and the details the user types in. ----
+/** Google ID token (RS256 JWT) checked against Google's public certificates. Returns the claims, or null if it can't be
+ *  confirmed this way (bad signature, unknown key, or the certificates couldn't be fetched). */
+function bs_google_certs($force = false) {
+  $f = bs_dir() . '/google-certs.json';
+  $c = is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
+  if (!$force && is_array($c) && ($c['until'] ?? 0) > time() && !empty($c['keys'])) return $c['keys'];
+  $ctx = stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]);
+  $raw = @file_get_contents('https://www.googleapis.com/oauth2/v1/certs', false, $ctx);
+  $keys = $raw ? json_decode($raw, true) : null;
+  if (!is_array($keys) || !$keys) return is_array($c) ? ($c['keys'] ?? []) : [];
+  $age = 3600;
+  foreach (($http_response_header ?? []) as $h) if (preg_match('~max-age=(\d+)~i', $h, $m)) $age = max(300, min(86400, (int)$m[1]));
+  @file_put_contents($f, json_encode(['until' => time() + $age, 'keys' => $keys]));
+  return $keys;
+}
+function bs_gjwt_b64($s) { return base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4)); }
+function bs_google_verify($jwt) {
+  $p = explode('.', $jwt); if (count($p) !== 3) return null;
+  $h = json_decode((string)bs_gjwt_b64($p[0]), true); $c = json_decode((string)bs_gjwt_b64($p[1]), true); $sig = bs_gjwt_b64($p[2]);
+  if (!is_array($h) || !is_array($c) || ($h['alg'] ?? '') !== 'RS256' || empty($h['kid']) || $sig === false) return null;
+  $keys = bs_google_certs();
+  if (!isset($keys[$h['kid']])) $keys = bs_google_certs(true);
+  if (!isset($keys[$h['kid']])) return null;
+  $pub = @openssl_pkey_get_public($keys[$h['kid']]); if (!$pub) return null;
+  return openssl_verify($p[0] . '.' . $p[1], $sig, $pub, OPENSSL_ALGO_SHA256) === 1 ? $c : null;
+}
 const BS_GOOGLE_CLIENT_IDS = ['999809960768-ec6ls16pofku5q425g9kelcndiaus991.apps.googleusercontent.com'];
 if ($act === 'google') {
   if (!bs_rate_ok('google', 200, 3600)) bs_json(['error' => 'Too many sign ins right now. Please try again in a few minutes.'], 429);
   $idt = (string)($in['id_token'] ?? '');
   if ($idt === '' || strlen($idt) > 4096 || !preg_match('~^[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+$~', $idt)) bs_json(['error' => 'Google sign in did not finish. Please try again.'], 422);
-  $raw = @file_get_contents('https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($idt), false,
-    stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]));
-  $g = $raw ? json_decode($raw, true) : null;
+  // checked right here with Google's published signing keys (Google's recommended way for production, free and with no
+  // usage limit); the keys are cached until Google says they change. Google's tokeninfo check is only a fallback.
+  $g = bs_google_verify($idt);
+  if ($g === null) {
+    $raw = @file_get_contents('https://oauth2.googleapis.com/tokeninfo?id_token=' . rawurlencode($idt), false,
+      stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]));
+    $g = $raw ? json_decode($raw, true) : null;
+  }
   $verified = isset($g['email_verified']) && ($g['email_verified'] === true || $g['email_verified'] === 'true');
   if (!is_array($g) || !in_array($g['aud'] ?? '', BS_GOOGLE_CLIENT_IDS, true)
       || !in_array($g['iss'] ?? '', ['accounts.google.com', 'https://accounts.google.com'], true)
-      || (int)($g['exp'] ?? 0) < time() || !$verified)
+      || (int)($g['exp'] ?? 0) < time() - 60 || !$verified)
     bs_json(['error' => 'Google could not confirm this account. Please try again.'], 401);
   $email = strtolower(bs_clean($g['email'] ?? '', 120));
   if (!filter_var($email, FILTER_VALIDATE_EMAIL)) bs_json(['error' => 'Google did not share an email for this account.'], 422);
