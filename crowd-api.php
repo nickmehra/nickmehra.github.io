@@ -9,6 +9,13 @@
  * only to stop one phone voting twice or flooding reports, and probes are deleted after 14 days.
  *
  * Actions (POST JSON): crowd_report, crowd_near, crowd_vote, crowd_probe, crowd_flow
+ *
+ * Reviews (Dec 6 2026): place ratings shared only between Viatrix users, moderated automatically with no manual queue.
+ *   rev_submit, rev_place, rev_flag, rev_helpful, rev_delete, rev_mine
+ *   Each install sends a random install id (rid); only a salted hash of it is stored. Blocking is done on the phone
+ *   with an opaque author token. Automatic moderation, in order: visit check, rate limits, link/phone/email block,
+ *   word filter (slurs refused, swearing masked), spam checks, optional AI check (if openai.key is in the private
+ *   folder), then community flags that hide a review on their own, strikes that pause an author's notes.
  */
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
@@ -30,6 +37,12 @@ $db->exec("CREATE TABLE IF NOT EXISTS votes (rid INTEGER, code TEXT, PRIMARY KEY
 $db->exec("CREATE TABLE IF NOT EXISTS probes (cell TEXT, hb INTEGER, lat REAL, lon REAL, speed REAL, at INTEGER, code TEXT)");
 $db->exec("CREATE INDEX IF NOT EXISTS p_cell ON probes(cell, hb, at)");
 $db->exec("CREATE INDEX IF NOT EXISTS p_pos ON probes(lat, lon, at)");
+
+$db->exec("CREATE TABLE IF NOT EXISTS reviews (id INTEGER PRIMARY KEY AUTOINCREMENT, place TEXT, name TEXT, lat REAL, lon REAL, author TEXT, up INTEGER, cats TEXT, tags TEXT, note TEXT, nick TEXT, at INTEGER, visit INTEGER, state TEXT DEFAULT 'live', flags REAL DEFAULT 0, helpful INTEGER DEFAULT 0)");
+$db->exec("CREATE INDEX IF NOT EXISTS rv_place ON reviews(place, state, at)");
+$db->exec("CREATE INDEX IF NOT EXISTS rv_author ON reviews(author, at)");
+$db->exec("CREATE TABLE IF NOT EXISTS rev_marks (rid INTEGER, author TEXT, kind TEXT, reason TEXT, at INTEGER, PRIMARY KEY(rid, author, kind))");
+$db->exec("CREATE TABLE IF NOT EXISTS authors (author TEXT PRIMARY KEY, first INTEGER, trust INTEGER DEFAULT 0, strikes INTEGER DEFAULT 0, muted_until INTEGER DEFAULT 0)");
 
 $KINDS = ['crash'=>90,'police'=>45,'hazard'=>60,'pothole'=>10080,'stalled'=>60,'construction'=>4320,'closure'=>360,'ice'=>360,'flood'=>360,'camera'=>43200,'traffic'=>30,'animal'=>30];
 $now = time();
@@ -102,6 +115,16 @@ case 'crowd_flow':
         if ($s >= .3) $slow[] = ['lat' => +$c['la'], 'lon' => +$c['lo'], 'heading' => $c['hb'] * 45 + 22.5, 'slow' => round(min(1, $s), 2)];
     }
     out(['slow' => $slow]);
+
+// ---------------- reviews ----------------
+case 'rev_submit':
+case 'rev_place':
+case 'rev_flag':
+case 'rev_helpful':
+case 'rev_delete':
+case 'rev_mine':
+    require __DIR__ . '/crowd-reviews.php';
+    reviews($db, $act, $in, $dir, $now);
 
 default:
     out(['ok' => false, 'error' => 'unknown action']);
