@@ -11,6 +11,7 @@
 //   Bearer token:
 //   GET  ?me                                           -> profile + upcoming bookings (start time, address, arrival)
 //   POST {action:"push", fcm}                          -> register this phone for instant alerts
+//   POST {action:"credit_ticket"}                     -> 5-minute signed note for the AI credit server
 //   POST {action:"signout"}                            -> forget this phone
 //   GET  ?operator&ref=R                               -> client: live position of their BlackSheep representative (if shared)
 //   BlackSheep representatives (owner + staff):
@@ -25,6 +26,12 @@
 //   GET  ?staff | POST {action:"staff_add"|"staff_remove", email} -> manage BlackSheep representatives
 require __DIR__ . '/bs-accounts.php';
 header('Cache-Control: no-store');
+// BlackSheep Studio calls this from its own page (phone, PC, web). Sign-in uses a Bearer token, never cookies,
+// so any origin may call it (Dec 6 2026).
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Headers: Authorization, Content-Type');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204); exit; }
 bs_acc_housekeeping();
 
 function app_booking_out($b) {
@@ -171,6 +178,14 @@ if ($act === 'google') {
 }
 
 [$a, $k] = bs_dev_auth(); if (!$a) bs_json(['error' => 'Please sign in again.'], 401);
+// ---- AI credits (Dec 6 2026): a 5-minute signed note saying "this BlackSheep account is signed in", for the credit
+// server (Cloudflare) that keeps AI credits. Signed with this site's key (public half at /booking-key.php). ----
+if ($act === 'credit_ticket') {
+  require_once __DIR__ . '/bs-cloud.php';
+  $body = json_encode(['aud' => 'bs-credits', 'sub' => bs_b64e(bs_acc_id($a['email'])), 'email' => $a['email'], 'exp' => time() + 300], JSON_UNESCAPED_SLASHES);
+  if (!openssl_sign($body, $der, bs_cf_key(), OPENSSL_ALGO_SHA256)) bs_json(['error' => 'Please try again.'], 500);
+  bs_json(['ok' => true, 'ticket' => bs_b64e($body) . '.' . bs_b64e($der)]);
+}
 // ---- BlackSheep Nav profile and settings backup (Dec 1 2026): username, display picture and the app's settings,
 // kept with the account so a reinstall comes back exactly as the user had it ----
 if ($act === 'nav_get') bs_json(['ok' => true, 'nav' => $a['nav'] ?? (object)[]]);

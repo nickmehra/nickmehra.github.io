@@ -42,7 +42,8 @@ function bs_code_send($email, $purpose = 'booking') {
   }
   $inner = '<p>Your ' . $name . ' is:</p><p style="font:600 34px/1.2 Georgia,serif;letter-spacing:.3em;margin:18px 0">' . $code . '</p>'
     . '<p>' . $where . ' It works once and expires in 15 minutes. If you didn\'t ask for it, you can ignore this email.</p>';
-  return bs_mail($email, "Your $name: $code", bs_email_shell('Your ' . preg_replace('~^BlackSheep ~', '', $name), $inner), "Your $name is $code. It expires in 15 minutes.\n");
+  $box = ($purpose === 'studio' || $purpose === 'nav') ? 'info' : 'quotes';   // app sign-in codes come from info@ (Dec 6 2026)
+  return bs_mail($email, "Your $name: $code", bs_email_shell('Your ' . preg_replace('~^BlackSheep ~', '', $name), $inner), "Your $name is $code. It expires in 15 minutes.\n", null, BS_OWNER_EMAIL, $box);
 }
 function bs_code_check($email, $code) {
   $f = bs_code_file($email); $c = bs_jread($f);

@@ -189,17 +189,18 @@ function bs_status($q) {
 }
 
 /* ---------- email ---------- */
-function bs_mail($to, $subject, $html, $text, $attach = null, $replyTo = BS_OWNER_EMAIL) {
+function bs_mail($to, $subject, $html, $text, $attach = null, $replyTo = BS_OWNER_EMAIL, $box = 'quotes') {
   if (getenv("BS_MAIL_TEST")) { file_put_contents(getenv("BS_MAIL_TEST"), "TO: $to\nSUBJECT: $subject\n$text\n----\n", FILE_APPEND); return true; } // local testing only
   $host = bs_host(); $b = 'bs' . bin2hex(random_bytes(8)); $alt = 'alt' . bin2hex(random_bytes(8));
-  $h = "From: BlackSheep Digital Works <quotes@$host>\r\nReply-To: $replyTo\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"$b\"";
+  $box = preg_replace('~[^a-z0-9._-]~i', '', $box) ?: 'quotes';
+  $h = "From: BlackSheep Digital Works <$box@$host>\r\nReply-To: $replyTo\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"$b\"";
   $body = "--$b\r\nContent-Type: multipart/alternative; boundary=\"$alt\"\r\n\r\n"
     . "--$alt\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text))
     . "--$alt\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$alt--\r\n";
   if ($attach) $body .= "--$b\r\nContent-Type: application/pdf; name=\"{$attach[0]}\"\r\nContent-Disposition: attachment; filename=\"{$attach[0]}\"\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($attach[1]));
   $body .= "--$b--\r\n";
   $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-  return @mail($to, $subj, $body, $h, '-f quotes@' . $host);
+  return @mail($to, $subj, $body, $h, '-f ' . $box . '@' . $host);
 }
 function bs_email_shell($title, $inner) {
   $e = 'htmlspecialchars';
