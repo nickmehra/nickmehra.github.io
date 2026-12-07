@@ -50,7 +50,7 @@ body,header,.nav,main,section,footer{transition:background-color 1.5s ease,color
 .view-note{display:none!important}
 
 /* ---------- Floating suite bar ---------- */
-:root.bss-on header:not(.bss-skip),:root.bss-on header.nav{position:sticky!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;z-index:60!important;
+:root.bss-on header:not(.bss-skip):not(:is(article,section,main,aside) header),:root.bss-on header.nav{position:sticky!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;z-index:60!important;
   background:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 14px!important;margin-top:12px}
 :root.bss-on header .bar,:root.bss-on header.nav .bar{max-width:1320px!important;margin:0 auto!important;min-height:72px!important;border-radius:40px!important;
   display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;padding:8px 10px 8px 22px!important;
