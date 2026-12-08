@@ -65,7 +65,7 @@
     groups:[{g:'Book',t:[{h:'/#booking',i:'cal',b:'Book a shoot',s:'Monday to Friday',a:'#E5484D'},{h:'/pricing/',i:'tag',b:'Pricing',s:'Packages & partner rates',a:'#E5484D'}]},
       {g:'See the work',t:[{h:'/#portfolio',i:'img',b:'Portfolio',s:'Recent shoots',a:'#D6B477'},{h:'/#services',i:'cam',b:'Services',s:'Photo, video, drone',a:'#D6B477'},
       {h:'/journal/',i:'book',b:'Journal',s:'Notes & guides',a:'#D6B477'},{h:'/#about',i:'user',b:'About',s:'Who is behind the lens',a:'#D6B477'}]},
-      {g:'Talk to us',t:[{h:'/#contact',i:'mail',b:'Contact',s:'Phone, email, Instagram',a:'#9AA3AE'}]},SUITE],
+      {g:'Talk to us',t:[{h:'/#contact',i:'mail',b:'Contact',s:'Email and Instagram',a:'#9AA3AE'}]},SUITE],
     dock:[{h:'/',i:'home',t:'Home'},{h:'/#portfolio',i:'img',t:'Work'},{h:'/#booking',i:'cal',t:'Book',c:1},{h:'/pricing/',i:'tag',t:'Pricing'},{h:'/journal/',i:'book',t:'Journal'}]
   };
 
@@ -110,10 +110,10 @@
       var cl=body.querySelector('[data-clear]'); if(cl)cl.onclick=function(){set('bss-msgs','[]');openPanel('msgs')};
     }else{
       body.innerHTML=CFG.groups.map(function(g){return '<div class="bss-gl">'+esc(g.g)+'</div><div class="bss-g2">'+g.t.map(tile).join('')+'</div>'}).join('')+
-        '<div class="bss-gl">Look</div><div class="bsg-pslot"></div><div class="bss-gl">This site</div><div class="bss-g2">'+
+        '<div class="bss-gl">Look</div><div class="bsg-pslot"></div>'+(/translate\.goog$/.test(location.hostname)?'':'<div class="bss-gl">Translate</div><div class="bsg-tr"><select translate="no" aria-label="Translate this page"><option value="">Translate this page</option><option value="fr">Français (French)</option><option value="es">Español (Spanish)</option><option value="pa">ਪੰਜਾਬੀ (Punjabi)</option><option value="hi">हिन्दी (Hindi)</option><option value="ta">தமிழ் (Tamil)</option><option value="gu">ગુજરાતી (Gujarati)</option><option value="ur">اردو (Urdu)</option><option value="zh-CN">中文 (Chinese)</option><option value="tl">Tagalog (Filipino)</option><option value="ar">العربية (Arabic)</option><option value="pt">Português (Portuguese)</option><option value="it">Italiano (Italian)</option></select><small>Opens a translated copy through Google Translate. Booking and quote forms work best on the original page.</small></div>')+'<div class="bss-gl">This site</div><div class="bss-g2">'+
         '<button class="bss-t" type="button" data-msgs style="--a:#D6B477"><i>'+svg('bell')+'</i><b>Messages</b><span>'+loadMsgs().length+' saved</span></button></div>';
       var ps=body.querySelector('.bsg-pslot'); ps.appendChild(makeSwitch('bsg-inpanel')); paintBtn();
-      body.querySelector('[data-msgs]').onclick=function(){openPanel('msgs')};
+      body.querySelector('[data-msgs]').onclick=function(){openPanel('msgs')};var tr=body.querySelector('.bsg-tr select');if(tr)tr.onchange=function(){var v=tr.value;if(!v)return;window.open('https://translate.google.com/translate?sl=en&tl='+encodeURIComponent(v)+'&u='+encodeURIComponent(location.href),'_blank','noopener');tr.value=''};
     }
     panel.classList.add('on');scrim.classList.add('on');panel.setAttribute('aria-hidden','false');
     setTimeout(function(){var x=panel.querySelector('.bss-x');if(x)x.focus()},60);
