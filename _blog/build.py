@@ -100,7 +100,7 @@ def footer_html(up):
     studio = [(up + '#about', 'About', ''), (up + 'about/', 'About Nick', ''), ('https://nickmehra.ca/', 'Personal site ↗', ext), (up + '#portfolio', 'Portfolio', ''), (up + 'journal/', 'Journal', ''),
               (up + 'partners/', 'Partners', ''), (up + 'resources/', 'Resources', ''), (up + '#contact', 'Contact', '')]
     services = [(up + 'services/' + slug + '/', name, '') for slug, name in SERVICES]
-    book = [(up + '#booking', 'Book a shoot', ''), (up + 'pricing/#book', 'Get a quote', ''), (up + 'pricing/', 'Pricing', ''),
+    book = [(up + '#booking', 'Book a shoot', ''), 
             (up + 'account/', 'My quotes', ''), ('https://www.instagram.com/BlackSheepDigitalWorks/', 'Instagram ↗', ext)]
     legal = [(up + 'privacy/', 'Privacy &amp; data', ''), (up + 'terms/', 'Terms of service', ''), (up + 'disclaimer/', 'Disclaimer', ''),
              (up + 'accessibility/', 'Accessibility', ''), (up + 'comments-admin.php', 'Admin', ' rel="nofollow"')]
@@ -173,7 +173,6 @@ def page(title, desc, canonical, body, depth, og_image, extra_head=''):
       <a class="lk" href="{up}#about">About</a>
       <a class="lk" href="{up}#portfolio">Portfolio</a>
       <a class="lk" href="{up}journal/" aria-current="page">Journal</a>
-      <a class="lk" href="{up}pricing/">Pricing</a>
       <a class="lk" href="{up}#booking">Booking</a>
       <a class="lk" href="{up}#contact">Contact</a>
     </nav>

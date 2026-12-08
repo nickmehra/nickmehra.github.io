@@ -60,22 +60,16 @@ def service_body(s):
   <span class="eyebrow">{s['kicker']}</span>
   <h1>{s['h1']}</h1>
   <p class="lede sub">{s['lede']}</p>
-  <div class="acts"><a class="btn primary lk" href="../../pricing/#book-{s['seg']}">Get an instant quote</a><a class="btn lk" href="../../#booking">Request a booking</a></div>
+  <div class="acts"><a class="btn primary lk" href="../../#booking">Ask for a quote</a><a class="btn lk" href="../../#booking">Request a booking</a></div>
 </div></section>
 <section class="sec"><div class="wrap">
   <span class="eyebrow">What you get</span>
   <ul class="gets">{gets}</ul>
 </div></section>
 <section class="sec"><div class="wrap">
-  <span class="eyebrow">Pricing</span>
-  <h2>Clear prices. <em>No surprises.</em></h2>
-  <div class="alc svc-prices">{rows}</div>
-  <p class="note">{s['price_note']} Prices in CAD, plus 13% HST.</p>
-</div></section>
-<section class="sec"><div class="wrap">
   <span class="eyebrow">How it works</span>
-  <ol class="steps"><li><b>Pick your package</b><span>Build it on the pricing page for a numbered quote by email, or send a booking request.</span></li>
-  <li><b>We confirm</b><span>Nick confirms the date, time and access details with you personally.</span></li>
+  <ol class="steps"><li><b>Pick your package</b><span>Send a booking request with what you need, and we will reply with a quote by email.</span></li>
+  <li><b>We confirm</b><span>A BlackSheep Media Operator confirms the date, time and access details with you personally.</span></li>
   <li><b>We shoot</b><span>On-site, on schedule, weekdays; weekend shoots by appointment.</span></li>
   <li><b>You receive</b><span>Edited files delivered online, typically within 24–72 hours depending on volume.</span></li></ol>
   <p class="note">Serving {AREA}. Travel within the GTA is included; beyond the GTA is quoted per km.</p>
@@ -299,7 +293,7 @@ def resources_body():
 <section class="sec"><div class="wrap">
   <div class="pk">
     <a class="pc in" href="../journal/" style="text-decoration:none"><span class="eyebrow">Journal</span><h3>Guides &amp; market notes</h3><p class="sub">Listing media practice, drone rules, advertising rules and local market notes, with sources.</p><span class="btn lk">Read the journal</span></a>
-    <a class="pc in" href="../pricing/#flyers" style="text-decoration:none"><span class="eyebrow">Rate cards</span><h3>Printable flyers</h3><p class="sub">Real estate, dealership and event rate cards as PDFs for your office or team.</p><span class="btn lk">Download flyers</span></a>
+    
     <a class="pc in" href="../partners/" style="text-decoration:none"><span class="eyebrow">Partners</span><h3>Preferred partners</h3><p class="sub">Trusted local businesses we recommend to our clients.</p><span class="btn lk">See partners</span></a>
   </div>
 </div></section>
@@ -312,7 +306,7 @@ def resources_body():
   <h3>How many photos do I get?</h3><p>Every package includes unlimited photos, as many as the property, unit or event needs.</p>
   <h3>Can you fly a drone at my property?</h3><p>Often, but it depends on airspace, weather and the site. If a site can't be flown safely or legally, we tell you before the shoot. See our <a class="lk" href="../journal/drone-listing-rules-ontario/">drone rules guide</a>.</p>
   <h3>Do you shoot weddings?</h3><p>No. Event coverage is for festivals, brand activations, corporate and private events, up to 3 hours.</p>
-  <h3>How do I get a quote?</h3><p>Build one on the <a class="lk" href="../pricing/#book">pricing page</a> for a numbered PDF quote by email, valid 30 days, or email info@blacksheepdigitalworks.ca.</p>
+  <h3>How do I get a quote?</h3><p>Build one on the <a class="lk" href="../#booking">booking form</a> for a numbered PDF quote by email, valid 30 days, or email info@blacksheepdigitalworks.ca.</p>
   </div>
 </div></section>
 '''

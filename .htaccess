@@ -6,6 +6,9 @@
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
   RewriteCond %{HTTP_HOST} ^www\.blacksheepdigitalworks\.ca$ [NC]
   RewriteRule ^(.*)$ https://blacksheepdigitalworks.ca/$1 [R=301,L]
+  # Pricing page is off the site for now (Dec 8 2026): send visitors to the booking form
+  RewriteRule ^pricing/?(index\.html)?$ /#booking [R=302,NE,L]
+  RewriteRule ^pricing/flyers(/.*)?$ /#booking [R=302,NE,L]
 </IfModule>
 
 <IfModule mod_headers.c>

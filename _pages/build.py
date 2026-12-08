@@ -150,7 +150,7 @@ def account():
   <h1>Your quotes, <em>on this device.</em></h1>
   <p class="sub">No account needed. Quotes you request on this phone or computer are listed here, and every one is also in your email with its PDF and approve button. We don't keep client details on this website.</p>
   <div class="hist" id="hist"></div>
-  <p class="note" id="none" hidden>No quotes on this device yet. <a class="lk" href="../pricing/#book">Build one in a minute</a>, or check your email for quotes you requested elsewhere.</p>
+  <p class="note" id="none" hidden>No quotes on this device yet. <a class="lk" href="../#booking">Ask through the booking form</a>, or check your email for quotes you requested elsewhere.</p>
   <p class="note"><button type="button" class="btn lk" id="clr" hidden>Clear this list</button></p>
 </div></section>
 '''

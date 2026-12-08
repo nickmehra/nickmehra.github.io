@@ -130,7 +130,7 @@ header.hdr nav a:focus-visible{outline:1px solid rgba(239,235,227,.16);outline-o
 <div id="view" aria-label="Walk-through of BlackSheep Digital Works. Use the room buttons or the glowing points to move around."></div>
 <header class="hdr"><div class="bar">
   <a class="brand" href="/?classic=1" aria-label="BlackSheep Digital Works home"><img src="/img/ram.png?v=2" alt=""><span class="wm"><b>BlackSheep</b><span>Digital Works</span></span></a>
-  <nav aria-label="Main"><a href="/?classic=1">Home</a><a href="/?classic=1#about">About</a><a href="/?classic=1#portfolio">Portfolio</a><a href="/journal/">Journal</a><a href="/pricing/">Pricing</a><a href="/?classic=1#booking">Booking</a><a href="/?classic=1#contact">Contact</a></nav>
+  <nav aria-label="Main"><a href="/?classic=1">Home</a><a href="/?classic=1#about">About</a><a href="/?classic=1#portfolio">Portfolio</a><a href="/journal/">Journal</a><a href="/?classic=1#booking">Booking</a><a href="/?classic=1#contact">Contact</a></nav>
   <button class="theme-switch" id="theme" type="button" role="switch" aria-checked="true" aria-label="Dark mode"><span class="track"><span class="knob" id="knob"></span></span><span class="mode-label" id="modeLabel">Dark</span></button>
 </div></header>
 <div class="room" aria-live="polite"><small id="floor"></small><b id="rname"></b></div>
@@ -138,7 +138,7 @@ header.hdr nav a:focus-visible{outline:1px solid rgba(239,235,227,.16);outline-o
 <p id="cap" role="status"></p>
 <div id="garage" aria-hidden="true"></div>
 <div id="car" role="dialog" aria-modal="true" aria-labelledby="carT"><h2 id="carT"></h2><div class="frame" id="frame"></div><p id="carS"></p><div class="row" id="carB"></div></div>
-<nav class="sr" aria-label="All pages"><a href="../booking.php">Book a shoot</a> <a href="/?classic=1#portfolio">Portfolio</a> <a href="../pricing/">Pricing</a> <a href="../about/">About</a> <a href="../journal/">Journal</a> <a href="../services/">Services</a> <a href="../partners/">Partners</a> <a href="../resources/">Resources</a></nav>
+<nav class="sr" aria-label="All pages"><a href="../booking.php">Book a shoot</a> <a href="/?classic=1#portfolio">Portfolio</a>  <a href="../about/">About</a> <a href="../journal/">Journal</a> <a href="../services/">Services</a> <a href="../partners/">Partners</a> <a href="../resources/">Resources</a></nav>
 <script>
 (function(){
 var root=document.documentElement,saved=null;
@@ -166,7 +166,6 @@ var ROOMS={
   {x:56,y:64,i:'Soft furnishings are lit low and wide so the texture reads in the listing photo.'},
   {x:93,y:40,i:'Built-ins are styled and shot square-on so storage looks generous.'}]},
  kitchen:{name:'Kitchen & dining',floor:'Main floor',day:'kitchen-day',night:'kitchen-night',spots:[
-  {x:66,y:62,t:'Pricing & instant quote',href:'../pricing/'},
   {x:44,y:80,t:'Back to great room',go:'great'},
   {x:20,y:68,i:'Stone islands are shot bracketed so the veining and reflections stay clean.'},
   {x:88,y:52,i:'Window walls are balanced with the interior so the view and the room both hold detail.'}]},
@@ -238,7 +237,7 @@ function garage(){
 }
 var capT;function caption(t){var c=document.getElementById('cap');c.textContent=t;c.classList.add('on');clearTimeout(capT);capT=setTimeout(function(){c.classList.remove('on')},4200)}
 
-var NAV=[['Foyer','foyer'],['Great room','great'],['Kitchen','kitchen'],['Dealership','garage'],['Book a shoot','../booking.php'],['Pricing','../pricing/'],['Services','../services/'],['About','../about/'],['Journal','../journal/']];
+var NAV=[['Foyer','foyer'],['Great room','great'],['Kitchen','kitchen'],['Dealership','garage'],['Book a shoot','../booking.php'],['Services','../services/'],['About','../about/'],['Journal','../journal/']];
 var nav=document.querySelector('nav.ui');
 NAV.forEach(function(n){
  var el;

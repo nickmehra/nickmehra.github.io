@@ -64,11 +64,11 @@
     dock:[{h:'/',i:'home',t:'Home'},{h:'/story/',i:'book',t:'Story'},{h:'/#series',i:'play',t:'Series'},{h:'/journal/',i:'grid',t:'Journal'}]
   }:{
     pill:{h:'/#booking',t:'Book a shoot'},
-    groups:[{g:'Book',t:[{h:'/#booking',i:'cal',b:'Book a shoot',s:'Monday to Friday',a:'#E5484D'},{h:'/pricing/',i:'tag',b:'Pricing',s:'Packages & partner rates',a:'#E5484D'}]},
+    groups:[{g:'Book',t:[{h:'/#booking',i:'cal',b:'Book a shoot',s:'Monday to Friday',a:'#E5484D'},{h:'/#contact',i:'mail',b:'Get a quote',s:'Tell us about your project',a:'#E5484D'}]},
       {g:'See the work',t:[{h:'/#portfolio',i:'img',b:'Portfolio',s:'Recent shoots',a:'#D6B477'},{h:'/#services',i:'cam',b:'Services',s:'Photo · video · drone',a:'#D6B477'},
       {h:'/journal/',i:'book',b:'Journal',s:'Notes & guides',a:'#D6B477'},{h:'/#about',i:'user',b:'About',s:'Who is behind the lens',a:'#D6B477'}]},
       {g:'Talk to us',t:[{h:'/#contact',i:'mail',b:'Contact',s:'Email and Instagram',a:'#9AA3AE'}]},SUITE],
-    dock:[{h:'/',i:'home',t:'Home'},{h:'/#portfolio',i:'img',t:'Work'},{h:'/pricing/',i:'tag',t:'Pricing'},{h:'/#booking',i:'cal',t:'Book'}]
+    dock:[{h:'/',i:'home',t:'Home'},{h:'/#portfolio',i:'img',t:'Work'},{h:'/#contact',i:'mail',t:'Quote'},{h:'/#booking',i:'cal',t:'Book'}]
   };
 
   /* ---------- messages ---------- */
