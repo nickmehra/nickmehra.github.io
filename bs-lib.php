@@ -202,7 +202,8 @@ function bs_mail($to, $subject, $html, $text, $attach = null, $replyTo = BS_OWNE
   if ($attach) $body .= "--$b\r\nContent-Type: application/pdf; name=\"{$attach[0]}\"\r\nContent-Disposition: attachment; filename=\"{$attach[0]}\"\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($attach[1]));
   $body .= "--$b--\r\n";
   $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-  if ($to === BS_OWNER_EMAIL) $to .= ', ' . BS_OWNER_COPY;
+  // info@ is confirmed working (Dec 8 2026). Only the encrypted account backups still copy to Gmail, where the Drive backup task picks them up.
+  if ($to === BS_OWNER_EMAIL && strpos($subject, 'BSACC-BACKUP') === 0) $to .= ', ' . BS_OWNER_COPY;
   return @mail($to, $subj, $body, $h, '-f ' . $box . '@' . $host);
 }
 function bs_email_shell($title, $inner) {
