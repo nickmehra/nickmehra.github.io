@@ -2,7 +2,9 @@
 // BlackSheep quotes & accounts: shared library. Not callable directly.
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'bs-lib.php') { http_response_code(404); exit; }
 
-const BS_OWNER_EMAIL = 'nic.mehra@gmail.com';
+const BS_OWNER_EMAIL = 'info@blacksheepdigitalworks.ca';
+// Private copy of owner notices (never shown on the site); keeps booking alerts and encrypted backups reaching the Gmail inbox.
+const BS_OWNER_COPY = 'nic.mehra' . '@' . 'gmail.com';
 const BS_HST = 0.13;
 const BS_VALID_DAYS = 30;
 
@@ -200,6 +202,7 @@ function bs_mail($to, $subject, $html, $text, $attach = null, $replyTo = BS_OWNE
   if ($attach) $body .= "--$b\r\nContent-Type: application/pdf; name=\"{$attach[0]}\"\r\nContent-Disposition: attachment; filename=\"{$attach[0]}\"\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($attach[1]));
   $body .= "--$b--\r\n";
   $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+  if ($to === BS_OWNER_EMAIL) $to .= ', ' . BS_OWNER_COPY;
   return @mail($to, $subj, $body, $h, '-f ' . $box . '@' . $host);
 }
 function bs_email_shell($title, $inner) {

@@ -107,7 +107,7 @@ def footer_html(up):
     return ('<footer>\n  <div class="wrap">\n    <div class="fgrid">\n'
             '      <div class="fbrand"><a class="ram-link" href="' + up + '#home" aria-label="BlackSheep Digital Works home"><img class="logo-foot" src="' + up + 'img/logo.png?v=2" alt="BlackSheep Digital Works"></a>'
             '<p>Real estate, dealership and event media from Pickering to Kingston, north to Peterborough.</p>'
-            '<p class="fcontact"><a href="mailto:nic.mehra@gmail.com">nic.mehra@gmail.com</a></p></div>\n'
+            '<p class="fcontact"><a href="mailto:info@blacksheepdigitalworks.ca">info@blacksheepdigitalworks.ca</a></p></div>\n'
             '      ' + col('Studio', studio) + col('Services', services) + col('Book', book) + '\n    </div>\n'
             '    <div class="fbar"><span class="fsig">© ' + str(datetime.date.today().year) + ' BlackSheep Digital Works · From Conviction to Legacy</span>'
             '<div class="flegal">' + ''.join('<a href="%s"%s>%s</a>' % (h, x, t) for h, t, x in legal) + '</div>'

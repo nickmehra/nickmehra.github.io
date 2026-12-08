@@ -4,7 +4,7 @@ Facts only: nothing here claims licences, insurance, awards or results that have
 import os
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UPDATED = 'November 15, 2026'
-EMAIL = 'nic.mehra@gmail.com'
+EMAIL = 'info@blacksheepdigitalworks.ca'
 AREA = 'Pickering to Kingston and north to Peterborough, plus the GTA'
 
 def money(n): return '${:,.0f}'.format(n)
@@ -312,7 +312,7 @@ def resources_body():
   <h3>How many photos do I get?</h3><p>Every package includes unlimited photos, as many as the property, unit or event needs.</p>
   <h3>Can you fly a drone at my property?</h3><p>Often, but it depends on airspace, weather and the site. If a site can't be flown safely or legally, we tell you before the shoot. See our <a class="lk" href="../journal/drone-listing-rules-ontario/">drone rules guide</a>.</p>
   <h3>Do you shoot weddings?</h3><p>No. Event coverage is for festivals, brand activations, corporate and private events, up to 3 hours.</p>
-  <h3>How do I get a quote?</h3><p>Build one on the <a class="lk" href="../pricing/#book">pricing page</a> for a numbered PDF quote by email, valid 30 days, or email nic.mehra@gmail.com.</p>
+  <h3>How do I get a quote?</h3><p>Build one on the <a class="lk" href="../pricing/#book">pricing page</a> for a numbered PDF quote by email, valid 30 days, or email info@blacksheepdigitalworks.ca.</p>
   </div>
 </div></section>
 '''
