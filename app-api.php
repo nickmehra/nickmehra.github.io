@@ -191,6 +191,8 @@ if ($act === 'credit_ticket') {
 if ($act === 'nav_get') bs_json(['ok' => true, 'nav' => $a['nav'] ?? (object)[]]);
 // the trial ended without upgrading: the Viatrix profile is deleted (the shared booking account itself stays)
 if ($act === 'nav_clear') { unset($a['nav']); bs_acc_save($a); bs_json(['ok' => true]); }
+// Viatrix messenger (Dec 8 2026): end to end encrypted chats, groups, attachments
+if (strpos($act, 'm_') === 0) { require_once __DIR__ . '/follow.php'; require_once __DIR__ . '/messenger.php'; bs_messenger_api($act, $in, $a); }
 // Trusted friends and Follow me (Dec 1 2026)
 if (in_array($act, ['friends_list', 'friend_invite', 'friend_add_email', 'chat_send', 'chat_list', 'friend_peek', 'friend_accept', 'friend_remove', 'unfollow', 'follow_start', 'follow_update', 'follow_end', 'follow_watch', 'follow_pdf'], true)) {
   require_once __DIR__ . '/follow.php'; bs_follow_api($act, $in, $a, $k);
