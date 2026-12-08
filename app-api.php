@@ -12,6 +12,7 @@
 //   GET  ?me                                           -> profile + upcoming bookings (start time, address, arrival)
 //   POST {action:"push", fcm}                          -> register this phone for instant alerts
 //   POST {action:"credit_ticket"}                     -> 5-minute signed note for the AI credit server
+//   POST {action:"circle_submit", to, driver, unit, schedule, odometer, items:[{n,r,t}]} -> emails the circle check to the employer
 //   POST {action:"signout"}                            -> forget this phone
 //   GET  ?operator&ref=R                               -> client: live position of their BlackSheep representative (if shared)
 //   BlackSheep representatives (owner + staff):
@@ -196,6 +197,41 @@ if (strpos($act, 'm_') === 0) { require_once __DIR__ . '/follow.php'; require_on
 // Trusted friends and Follow me (Dec 1 2026)
 if (in_array($act, ['friends_list', 'friend_invite', 'friend_add_email', 'chat_send', 'chat_list', 'friend_peek', 'friend_accept', 'friend_remove', 'unfollow', 'follow_start', 'follow_update', 'follow_end', 'follow_watch', 'follow_pdf'], true)) {
   require_once __DIR__ . '/follow.php'; bs_follow_api($act, $in, $a, $k);
+}
+// ---- Viatrix circle check (Dec 8 2026, Nick chose automatic email): the driver's signed daily trip inspection is emailed
+// to the employer they entered, naming the driver and unit, with every defect and note. Nothing is stored except a
+// per account daily counter (20 a day) to stop misuse; replies go to the driver's account email. ----
+if ($act === 'circle_submit') {
+  $to = trim((string)($in['to'] ?? ''));
+  if (!filter_var($to, FILTER_VALIDATE_EMAIL)) bs_json(['error' => "That employer email doesn't look right."], 400);
+  $d = bs_dir() . '/cc_limits'; if (!is_dir($d)) @mkdir($d, 0750, true);
+  foreach (glob("$d/*.json") ?: [] as $f) if (filemtime($f) < time() - 2 * 86400) @unlink($f);
+  $lf = $d . '/' . hash('sha256', 'cc|' . strtolower($a['email'] ?? '') . '|' . date('Y-m-d')) . '.json';
+  $n = is_file($lf) ? (int)file_get_contents($lf) : 0; if ($n >= 20) bs_json(['error' => 'Daily limit reached. Email it yourself from the app.'], 429);
+  file_put_contents($lf, (string)($n + 1));
+  $cl = function ($v, $m) { return mb_substr(trim(strip_tags((string)$v)), 0, $m); };
+  $driver = $cl($in['driver'] ?? '', 80) ?: 'Driver not named'; $unit = $cl($in['unit'] ?? '', 80) ?: 'Unit not entered';
+  $sched = $cl($in['schedule'] ?? '', 120); $odo = $cl($in['odometer'] ?? '', 40);
+  $items = is_array($in['items'] ?? null) ? array_slice($in['items'], 0, 80) : [];
+  $rows = ''; $txt = ''; $maj = 0; $min = 0;
+  foreach ($items as $it) {
+    $nm = $cl($it['n'] ?? '', 80); $r = strtoupper($cl($it['r'] ?? '', 8)); $nt = $cl($it['t'] ?? '', 400);
+    if ($r === 'MAJOR') $maj++; if ($r === 'MINOR') $min++;
+    $lab = ['GOOD' => 'Good', 'MINOR' => 'Minor defect', 'MAJOR' => 'MAJOR DEFECT'][$r] ?? 'Not checked';
+    $col = $r === 'MAJOR' ? '#b02a2a' : ($r === 'MINOR' ? '#9a6b00' : '#2b6b45');
+    $rows .= '<tr><td style="padding:4px 10px 4px 0">' . htmlspecialchars($nm) . '</td><td style="color:' . $col . ';font-weight:bold">' . $lab . '</td><td>' . htmlspecialchars($nt) . '</td></tr>';
+    $txt .= "$nm: $lab" . ($nt !== '' ? ". $nt" : '') . "\n";
+  }
+  $when = date('M j, Y g:i A');
+  $html = '<p><b>' . htmlspecialchars($driver) . '</b> submitted a circle check (daily trip inspection) for <b>' . htmlspecialchars($unit) . '</b> on ' . $when . '.</p>'
+    . '<p>' . htmlspecialchars($sched) . ($odo !== '' ? '. Odometer ' . htmlspecialchars($odo) : '') . '</p>'
+    . '<p><b>' . $maj . ' major, ' . $min . ' minor</b>' . ($maj > 0 ? ' <span style="color:#b02a2a">(a major defect: the vehicle should not be driven until it is fixed)</span>' : '') . '</p>'
+    . '<table style="border-collapse:collapse;font-size:14px">' . $rows . '</table>'
+    . '<p style="color:#777;font-size:12px">Sent by the Viatrix app for the driver. Reply to reach the driver. Viatrix keeps no copy of this report.</p>';
+  $sub = "Circle check: $driver, $unit" . ($maj > 0 ? " ($maj MAJOR)" : ($min > 0 ? " ($min minor)" : ', no defects'));
+  $ok = bs_mail($to, $sub, bs_email_shell('Circle check', $html), "$driver, $unit, $when\n$sched\n$maj major, $min minor\n\n$txt", null, $a['email'] ?? BS_OWNER_EMAIL, 'viatrix');
+  if (!$ok) bs_json(['error' => "The email couldn't be sent right now."], 502);
+  bs_json(['ok' => true]);
 }
 if ($act === 'nav_set') {
   $n = $a['nav'] ?? [];
