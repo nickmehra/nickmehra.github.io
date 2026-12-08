@@ -159,7 +159,7 @@ def page(title, desc, canonical, body, depth, og_image, extra_head=''):
 <link rel="alternate" type="application/rss+xml" title="The BlackSheep Journal" href="{SITE}/journal/feed.xml">
 <meta name="twitter:card" content="summary_large_image">
 {extra_head}
-<link rel="stylesheet" href="/suite/suite.css?v=5"><link rel="stylesheet" href="/suite/glass.css?v=7"><script src="/suite/glass.js?v=7"></script>
+<link rel="stylesheet" href="/suite/suite.css?v=5"><link rel="stylesheet" href="/suite/glass.css?v=8"><script src="/suite/glass.js?v=8"></script>
 </head>
 <body>
 <header>
