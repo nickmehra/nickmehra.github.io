@@ -54,7 +54,7 @@
     NM?{h:BSURL+'/',i:'ram',b:'BlackSheep Digital Works',s:'Real estate, dealership & event media ↗',a:'#E5484D',ext:1}
       :{h:NMURL+'/',i:'user',b:'Nick Mehra',s:'The story behind the company ↗',a:'#F7A440',ext:1},
     {i:'edit',b:'BlackSheep Studio',s:'Photo & video editing app',soon:1},
-    {i:'nav',b:'BlackSheep Drive',s:'3D navigation · Android Auto',soon:1}]};
+    {i:'nav',b:'Viatrix',s:'3D navigation and Android Auto',soon:1}]};
   var CFG=NM?{
     pill:{h:'/#series',t:'Watch the series'},
     groups:[{g:'Explore',t:[{h:'/',i:'home',b:'Home',s:'Start here',a:'#F7A440'},{h:'/story/',i:'book',b:'Story',s:'Five chapters, one decision',a:'#F7A440'},
