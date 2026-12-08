@@ -2,7 +2,7 @@
 // Website chat: emails Nick the conversation (and any question the assistant couldn't answer). Nothing about visitors is stored on the server.
 require __DIR__ . '/comments-store.php';
 header('Content-Type: application/json'); header('Cache-Control: no-store');
-const NM_OWNER = 'nic.mehra@gmail.com';
+const NM_OWNER = 'info@blacksheepdigitalworks.ca';
 function out($d, $c = 200) { http_response_code($c); echo json_encode($d); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['ok' => false], 405);
 $in = json_decode(file_get_contents('php://input', false, null, 0, 40000) ?: '', true);

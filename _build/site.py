@@ -10,7 +10,7 @@ FOOTER = '''<footer><div class="wrap">
   <div class="fbrand"><a class="fmark" href="/">Nick <span>Mehra</span></a><p>Owner &amp; Creative Director, BlackSheep Digital Works. Almost two decades in security and public service law enforcement before the lens.</p><p class="floc">Ontario, Canada</p></div>
     <nav class="fcol" aria-label="About"><h4>About</h4><a href="/story/">Story</a><a href="/experience/">Experience</a><a href="/now/">Now</a><a href="/journal/">Journal</a></nav>
     <nav class="fcol" aria-label="Work"><h4>Work</h4><a href="/portraits/">Portraits</a><a href="/work/">Work</a><a href="https://blacksheepdigitalworks.ca" target="_blank" rel="noopener">BlackSheep ↗</a></nav>
-    <nav class="fcol" aria-label="Connect"><h4>Connect</h4><a href="/contact/">Contact</a><a href="mailto:nic.mehra@gmail.com">Email</a><a href="https://www.instagram.com/blacksheepdigitalworks/" target="_blank" rel="noopener">Instagram ↗</a></nav>
+    <nav class="fcol" aria-label="Connect"><h4>Connect</h4><a href="/contact/">Contact</a><a href="mailto:info@blacksheepdigitalworks.ca">Email</a><a href="https://www.instagram.com/blacksheepdigitalworks/" target="_blank" rel="noopener">Instagram ↗</a></nav>
   </div>
   <div class="fbar"><span class="fsig">© 2026 Nick Mehra</span><nav class="flegal" aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms of use</a><a href="/accessibility/">Accessibility</a><a href="/comments-admin.php" rel="nofollow">Admin</a></nav><span class="fvisits" id="fvisits"></span><script>(function(){var el=document.getElementById("fvisits");fetch("/counter.php",{method:"POST",cache:"no-store",credentials:"omit"}).then(function(r){return r.json()}).then(function(d){if(el&&d&&d.total!=null)el.textContent=d.total.toLocaleString("en-CA")+" visits"}).catch(function(){})})();</script></div>
 </div></footer>'''
@@ -84,7 +84,7 @@ PAGES = {
   <h3>Hosting</h3>
   <p>The site is hosted by Hostinger, which may keep standard technical logs for security and operations under its own privacy policy.</p>
   <h3>Removing your information</h3>
-  <p>To have a comment changed or removed, email <a href="mailto:nic.mehra@gmail.com">nic.mehra@gmail.com</a>. Bookings and quotes for BlackSheep Digital Works are covered by the <a href="https://blacksheepdigitalworks.ca/privacy/" target="_blank" rel="noopener">BlackSheep privacy policy</a>.</p>
+  <p>To have a comment changed or removed, email <a href="mailto:info@blacksheepdigitalworks.ca">info@blacksheepdigitalworks.ca</a>. Bookings and quotes for BlackSheep Digital Works are covered by the <a href="https://blacksheepdigitalworks.ca/privacy/" target="_blank" rel="noopener">BlackSheep privacy policy</a>.</p>
 </div></div></section>'''),
 'terms': dict(title='Terms of use', desc='Terms for using nickmehra.ca, its photos and its comments.', body='''
 <section class="pagehead"><div class="wrap">
@@ -116,7 +116,7 @@ PAGES = {
   <h3>What's in place</h3>
   <p>A light and dark mode switch, text descriptions on photos, visible focus outlines for keyboard users, and reduced animation when your device asks for less motion.</p>
   <h3>Report a barrier</h3>
-  <p>If something on the site is hard to use, email <a href="mailto:nic.mehra@gmail.com">nic.mehra@gmail.com</a>. Tell me the page and what happened, and I'll work on a fix or get you the content another way.</p>
+  <p>If something on the site is hard to use, email <a href="mailto:info@blacksheepdigitalworks.ca">info@blacksheepdigitalworks.ca</a>. Tell me the page and what happened, and I'll work on a fix or get you the content another way.</p>
 </div></div></section>'''),
 }
 
