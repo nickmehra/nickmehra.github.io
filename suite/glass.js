@@ -173,6 +173,6 @@
       n.querySelector('.x').addEventListener('click',function(){set('vn-off','1')});
     }
   }
-  function boot(){build();apply();var t=0;function sc(){root.classList.toggle('bsg-scrolled',(window.scrollY||0)>16)}addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(function(){t=0;sc()})}},{passive:true});sc()}
+  function boot(){try{document.querySelectorAll('header .brand,header .mark,header .wm,.bss-brand,footer .brand,footer .mark,.bsg-ram').forEach(function(e){e.setAttribute('translate','no')})}catch(_){}build();apply();var t=0;function sc(){root.classList.toggle('bsg-scrolled',(window.scrollY||0)>16)}addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(function(){t=0;sc()})}},{passive:true});sc()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
