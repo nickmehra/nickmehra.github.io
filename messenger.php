@@ -137,9 +137,8 @@ function bs_messenger_api($act, $in, $a) {
     if ($op === 'req') {
       if (!bs_rate_ok('mreq-' . $uid, 40, 86400)) bs_json(['error' => 'Too many friend requests today.'], 429);
       if ($theirs === 'blocked') bs_json(['ok' => true, 'state' => 'out']);   // quietly: a blocked request never arrives
-      // one request per person, ever (unless they asked you first)
-      if (!empty($me['asked'][$id]) && $mine !== 'in' && $theirs !== 'out') bs_json(['error' => 'You already sent this person a friend request.'], 409);
-      $me['asked'][$id] = time();
+      // one request at a time: if it's declined, another may be sent later; blocking stops them for good
+      if ($mine === 'out') bs_json(['error' => 'Your friend request is still waiting for an answer.'], 409);
       if ($mine === 'in' || $theirs === 'out') { $me['contacts'][$id] = ['s' => 'ok', 't' => time()]; $o['contacts'][$uid] = ['s' => 'ok', 't' => time()]; m_push($id, ['k' => 'contact_ok', 'from' => $uid, 'name' => $me['name']]); }
       elseif ($mine !== 'ok') { $me['contacts'][$id] = ['s' => 'out', 't' => time()]; $o['contacts'][$uid] = ['s' => 'in', 't' => time()]; m_push($id, ['k' => 'contact_req', 'from' => $uid, 'name' => $me['name']]); }
     } elseif ($op === 'ok' && $mine === 'in') { $me['contacts'][$id] = ['s' => 'ok', 't' => time()]; $o['contacts'][$uid] = ['s' => 'ok', 't' => time()]; m_push($id, ['k' => 'contact_ok', 'from' => $uid, 'name' => $me['name']]); }
