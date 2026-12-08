@@ -274,6 +274,36 @@ function bs_messenger_api($act, $in, $a) {
     bs_json(['ok' => true, 'convs' => $out, 'requests' => $req, 'now' => time()]);
   }
 
+  // ---- Viatrix calls (Dec 8 2026): set up through this server, sealed with the chat key; voice goes phone to phone,
+  // encrypted (WebRTC DTLS-SRTP). Friends only, one to one chats only. Kept only while the call is being set up and
+  // for 10 minutes after it ends.
+  if ($act === 'm_call') {
+    $op = (string)($in['op'] ?? ''); $callid = m_safe($in['call'] ?? '', 40); $f = m_dir('call') . '/' . $callid . '.json';
+    foreach (glob(m_dir('call') . '/*.json') ?: [] as $old) if (filemtime($old) < time() - 600 && (bs_jread($old)['state'] ?? '') === 'end') @unlink($old);
+    if ($op === 'ring') {
+      if (!$c || !$member || $c['type'] !== 'direct') bs_json(['error' => 'Calls are between two friends.'], 403);
+      $other = array_values(array_diff($c['members'], [$uid]))[0] ?? ''; $ou = $other ? m_uload($other) : null;
+      if (!$ou || !m_is_contact($me, $other)) bs_json(['error' => 'You can only call your Viatrix friends.'], 403);
+      if (m_blocked($ou, $uid)) bs_json(['ok' => true, 'call' => bin2hex(random_bytes(10)), 'quiet' => 1]);   // blocked: rings nowhere
+      if (!bs_rate_ok('mcall-' . $uid, 60, 3600)) bs_json(['error' => 'Too many calls right now.'], 429);
+      $callid = bin2hex(random_bytes(10));
+      bs_jwrite(m_dir('call') . "/$callid.json", ['id' => $callid, 'cid' => $c['cid'], 'from' => $uid, 'to' => $other, 'offer' => preg_replace('~[^a-zA-Z0-9_.:-]~', '', (string)($in['ct'] ?? '')),
+        'state' => 'ring', 't' => time(), 'q' => [$uid => [], $other => []]]);
+      m_push($other, ['k' => 'call', 'call' => $callid, 'cid' => $c['cid'], 'from' => $uid, 'name' => $me['name']]);
+      bs_json(['ok' => true, 'call' => $callid]);
+    }
+    $h = m_lock('call' . $callid); $cl = bs_jread($f);
+    if (!$cl || ($cl['from'] !== $uid && $cl['to'] !== $uid)) { m_unlock($h); bs_json(['error' => 'That call has ended.'], 404); }
+    $peer = $cl['from'] === $uid ? $cl['to'] : $cl['from']; $ct = preg_replace('~[^a-zA-Z0-9_.:-]~', '', (string)($in['ct'] ?? ''));
+    $out = ['ok' => true, 'state' => $cl['state']];
+    if ($op === 'answer' && $cl['to'] === $uid && $cl['state'] === 'ring') { $cl['state'] = 'live'; $cl['live'] = time(); $cl['q'][$peer][] = ['a' => $ct]; }
+    elseif ($op === 'ice') $cl['q'][$peer][] = ['i' => $ct];
+    elseif (in_array($op, ['end', 'decline', 'busy'], true)) { if ($cl['state'] !== 'end') { $cl['state'] = 'end'; $cl['why'] = $op; $cl['q'][$peer][] = ['e' => $op]; m_push($peer, ['k' => 'callend', 'call' => $callid, 'why' => $op]); } }
+    elseif ($op === 'poll') { if ($cl['to'] === $uid) $out['offer'] = $cl['offer']; $out['cid'] = $cl['cid']; $out['from'] = $cl['from']; $out['q'] = $cl['q'][$uid] ?? []; $cl['q'][$uid] = [];
+      if ($cl['state'] === 'ring' && time() - $cl['t'] > 45) { $cl['state'] = 'end'; $cl['why'] = 'missed'; $out['q'][] = ['e' => 'missed']; } }
+    bs_jwrite($f, $cl); m_unlock($h); $out['state'] = $cl['state']; bs_json($out);
+  }
+
   // ---- attachments: sealed on the phone, uploaded in parts ----
   if ($act === 'm_blob_put') {
     $bid = m_safe($in['bid'] ?? '', 40); $n = (int)($in['n'] ?? 0); $data = (string)($in['data'] ?? '');
