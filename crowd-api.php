@@ -173,6 +173,11 @@ case 'rev_flag':
 case 'rev_helpful':
 case 'rev_delete':
 case 'rev_mine':
+case 'rev_comment':
+case 'rev_comments':
+case 'rev_comment_delete':
+case 'rev_comment_flag':
+case 'rev_activity':
     require __DIR__ . '/crowd-reviews.php';
     reviews($db, $act, $in, $dir, $now);
 

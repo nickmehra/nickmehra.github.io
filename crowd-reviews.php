@@ -190,7 +190,8 @@ function reviews($db, $act, $in, $dir, $now) {
             $pn = ($pa && $r['showname'] && $pa['name'] !== null) ? $pa : null;
             if ($r['state'] === 'live' && $r['note'] !== '') $list[] = ['id' => (string)$r['id'], 'who' => rv_token($r['author'] . '|' . $r['showname'], $dir),   // a named and an unnamed review never share a token
                 'nick' => $pn['name'] ?? 'Viatrix driver', 'verified' => $pa !== null, 'font' => $pn['font'] ?? '', 'color' => $pn['color'] ?? 0, 'avatar' => $pn['avatar'] ?? '',
-                'up' => (bool)$r['up'], 'tags' => array_values(array_filter(explode(',', $r['tags']))), 'note' => $r['note'], 'at' => +$r['at'], 'helpful' => +$r['helpful'], 'mine' => $author !== '' && $r['author'] === $author];
+                'up' => (bool)$r['up'], 'tags' => array_values(array_filter(explode(',', $r['tags']))), 'note' => $r['note'], 'at' => +$r['at'], 'helpful' => +$r['helpful'], 'mine' => $author !== '' && $r['author'] === $author,
+                'comments' => (function () use ($db, $r) { try { $c = $db->prepare("SELECT COUNT(*) FROM rev_comments WHERE rid = ? AND state = 'live'"); $c->execute([$r['id']]); return (int)$c->fetchColumn(); } catch (Exception $e) { return 0; } })()];
         }
         // helpful notes first, newer ones break ties
         usort($list, fn($a, $b) => ($b['helpful'] * 86400 * 14 + $b['at']) <=> ($a['helpful'] * 86400 * 14 + $a['at']));
@@ -238,6 +239,44 @@ function reviews($db, $act, $in, $dir, $now) {
         if ($id) $db->prepare("DELETE FROM reviews WHERE id = ? AND author = ?")->execute([$id, $author]);
         elseif (!empty($in['all'])) { $db->prepare("DELETE FROM reviews WHERE author = ?")->execute([$author]); $db->prepare("DELETE FROM authors WHERE author = ?")->execute([$author]); }
         out(['ok' => true]);
+
+    // ---- comments on public reviews (Dec 8 2026, Nick approved features_mock.png): signed in only, same automatic
+    // moderation as notes; shown to everyone who can see the review; flags hide them like notes ----
+    case 'rev_comment':
+        $db->exec("CREATE TABLE IF NOT EXISTS rev_comments (id INTEGER PRIMARY KEY AUTOINCREMENT, rid INTEGER, author TEXT, acc TEXT, text TEXT, at INTEGER, state TEXT DEFAULT 'live', flags REAL DEFAULT 0)");
+        if ($accId === '') out(['ok' => false, 'error' => 'Sign in to comment.']);
+        $id = (int)($in['id'] ?? 0); $txt = trim(mb_substr((string)($in['text'] ?? ''), 0, 500)); if (!$id || $txt === '') out(['ok' => false, 'error' => 'Write a comment first.']);
+        $a = $db->prepare("SELECT muted_until FROM authors WHERE author = ?"); $a->execute([$author]); if ((int)$a->fetchColumn() > $now) out(['ok' => false, 'error' => 'Comments are paused on this account for now.']);
+        $n = $db->prepare("SELECT COUNT(*) FROM rev_comments WHERE author = ? AND at > CAST(? AS INTEGER)"); $n->execute([$author, $now - 86400]); if ($n->fetchColumn() >= 30) out(['ok' => false, 'error' => 'That is plenty of comments for today.']);
+        $why = ''; $clean = rv_check_note($txt, $dir, $why); if ($clean === null) out(['ok' => false, 'error' => $why ?: 'That comment can\'t be posted.']);
+        $db->prepare("INSERT INTO rev_comments (rid, author, acc, text, at) VALUES (?, ?, ?, ?, ?)")->execute([$id, $author, $accId, $clean, $now]);
+        out(['ok' => true, 'id' => (string)$db->lastInsertId()]);
+    case 'rev_comments':
+        $db->exec("CREATE TABLE IF NOT EXISTS rev_comments (id INTEGER PRIMARY KEY AUTOINCREMENT, rid INTEGER, author TEXT, acc TEXT, text TEXT, at INTEGER, state TEXT DEFAULT 'live', flags REAL DEFAULT 0)");
+        $id = (int)($in['id'] ?? 0); $q = $db->prepare("SELECT id, author, acc, text, at FROM rev_comments WHERE rid = ? AND state = 'live' ORDER BY at LIMIT 200"); $q->execute([$id]); $out = [];
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $c) { $pa = $c['acc'] !== '' ? rv_public_name($c['acc'], $dir) : null;
+            $out[] = ['id' => (string)$c['id'], 'nick' => $pa['name'] ?? 'Viatrix driver', 'avatar' => $pa['avatar'] ?? '', 'text' => $c['text'], 'at' => +$c['at'], 'mine' => $c['author'] === $author]; }
+        out(['ok' => true, 'comments' => $out]);
+    case 'rev_comment_delete':
+        $db->exec("CREATE TABLE IF NOT EXISTS rev_comments (id INTEGER PRIMARY KEY AUTOINCREMENT, rid INTEGER, author TEXT, acc TEXT, text TEXT, at INTEGER, state TEXT DEFAULT 'live', flags REAL DEFAULT 0)");
+        $db->prepare("DELETE FROM rev_comments WHERE id = ? AND author = ?")->execute([(int)($in['id'] ?? 0), $author]); out(['ok' => true]);
+    case 'rev_comment_flag':
+        $db->exec("CREATE TABLE IF NOT EXISTS rev_comments (id INTEGER PRIMARY KEY AUTOINCREMENT, rid INTEGER, author TEXT, acc TEXT, text TEXT, at INTEGER, state TEXT DEFAULT 'live', flags REAL DEFAULT 0)");
+        $id = (int)($in['id'] ?? 0); if (!$id || $author === '') out(['ok' => false]);
+        try { $db->prepare("INSERT INTO rev_marks (rid, author, kind, at) VALUES (?, ?, 'cflag', ?)")->execute([-$id, $author, $now]); } catch (Exception $e) { out(['ok' => true]); }
+        $db->prepare("UPDATE rev_comments SET flags = flags + 1, state = CASE WHEN flags + 1 >= 2 THEN 'hidden' ELSE state END WHERE id = ?")->execute([$id]); out(['ok' => true]);
+    // ---- my public activity (Nick: "a separate section with logs of users engagement and comments anywhere that can be publicly viewed") ----
+    case 'rev_activity':
+        $db->exec("CREATE TABLE IF NOT EXISTS rev_comments (id INTEGER PRIMARY KEY AUTOINCREMENT, rid INTEGER, author TEXT, acc TEXT, text TEXT, at INTEGER, state TEXT DEFAULT 'live', flags REAL DEFAULT 0)");
+        if ($author === '') out(['ok' => true, 'items' => []]); $items = [];
+        $q = $db->prepare("SELECT id, place, name, up, note, at, state FROM reviews WHERE author = ? ORDER BY at DESC LIMIT 200"); $q->execute([$author]);
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $items[] = ['kind' => 'review', 'id' => (string)$r['id'], 'place' => $r['place'], 'name' => $r['name'], 'text' => ($r['up'] ? 'Thumbs up' : 'Thumbs down') . ($r['note'] !== '' ? ': ' . $r['note'] : ''), 'at' => +$r['at'], 'state' => $r['state']];
+        $q = $db->prepare("SELECT c.id, c.text, c.at, c.state, r.place, r.name FROM rev_comments c LEFT JOIN reviews r ON r.id = c.rid WHERE c.author = ? ORDER BY c.at DESC LIMIT 200"); $q->execute([$author]);
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $items[] = ['kind' => 'comment', 'id' => (string)$r['id'], 'place' => $r['place'] ?? '', 'name' => $r['name'] ?? '', 'text' => $r['text'], 'at' => +$r['at'], 'state' => $r['state']];
+        $q = $db->prepare("SELECT m.rid, m.at, r.place, r.name, r.note FROM rev_marks m LEFT JOIN reviews r ON r.id = m.rid WHERE m.author = ? AND m.kind = 'helpful' ORDER BY m.at DESC LIMIT 200"); $q->execute([$author]);
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) $items[] = ['kind' => 'like', 'id' => (string)$r['rid'], 'place' => $r['place'] ?? '', 'name' => $r['name'] ?? '', 'text' => 'Liked: ' . mb_substr((string)($r['note'] ?? ''), 0, 120), 'at' => +$r['at'], 'state' => 'live'];
+        usort($items, fn($a, $b) => $b['at'] <=> $a['at']);
+        out(['ok' => true, 'items' => array_slice($items, 0, 300)]);
 
     case 'rev_mine':
         if ($author === '') out(['reviews' => []]);
