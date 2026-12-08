@@ -30,11 +30,12 @@ $b = ['ref' => $ref, 'created' => time(), 'client' => ['name' => $name, 'email' 
 $e = 'htmlspecialchars'; $q = ['price' => $price];
 $lines = implode("\n", array_map(function ($l) { return '- ' . $l['name'] . ($l['qty'] > 1 ? ' x ' . $l['qty'] : '') . ': ' . bs_money($l['amount']); }, $price['lines']));
 $tot = "Subtotal " . bs_money($price['subtotal']) . " · HST " . bs_money($price['hst']) . " · Estimated total " . bs_money($price['total']);
-$ctext = "Hi $name,\n\nThanks for your booking request ($ref). Here's what you asked for:\n\n$seg · $type\n$addr\n$when\n\n$lines\n$tot\n" . ($price['flags'] ? 'Notes: ' . implode(' · ', $price['flags']) . "\n" : '') . "\nA BlackSheep Media Operator will confirm the date, time and final price with you personally. Questions: reply to this email or write to " . BS_OWNER_EMAIL . "\n";
+$items = implode("\n", array_map(function ($l) { return '- ' . $l['name'] . ($l['qty'] > 1 ? ' x ' . $l['qty'] : ''); }, $price['lines']));
+$ctext = "Hi $name,\n\nThanks for your booking request ($ref). Here's what you asked for:\n\n$seg, $type\n$addr\n$when\n\n$items\n" . ($price['flags'] ? 'Notes: ' . implode(' · ', $price['flags']) . "\n" : '') . "\nA BlackSheep Media Operator will confirm the date and time with you and send your quote by email. Questions: reply to this email or write to " . BS_OWNER_EMAIL . "\n";
 bs_mail($email, "Your BlackSheep booking request $ref", bs_email_shell('Booking request received',
-  '<p>Hi ' . $e(explode(' ', $name)[0]) . ', thanks for your booking request <b>' . $ref . '</b>.</p><p>' . $e("$seg · $type") . '<br>' . $e($addr) . '<br>' . $e($when) . '</p>' . bs_lines_table($q)
-  . '<p>A BlackSheep Media Operator will confirm the date, time and final price with you personally. If anything changes, just reply to this email.</p>'), $ctext);
-$own = '<p><b>' . $e($name) . '</b> sent a booking request.</p><p>' . $e($email) . ($phone ? ' · ' . $e($phone) : '') . '<br>' . $e("$seg · $type") . '<br>' . $e($addr) . '<br>' . $e($when) . '</p>'
+  '<p>Hi ' . $e(explode(' ', $name)[0]) . ', thanks for your booking request <b>' . $ref . '</b>.</p><p>' . $e("$seg, $type") . '<br>' . $e($addr) . '<br>' . $e($when) . '</p><ul>' . implode('', array_map(function ($l) use ($e) { return '<li>' . $e($l['name']) . ($l['qty'] > 1 ? ' x ' . (int)$l['qty'] : '') . '</li>'; }, $price['lines'])) . '</ul>'
+  . '<p>A BlackSheep Media Operator will confirm the date and time with you and send your quote by email. If anything changes, just reply to this email.</p>'), $ctext);
+$own = '<p><b>' . $e($name) . '</b> sent a booking request.</p><p>' . $e($email) . ($phone ? ' · ' . $e($phone) : '') . '<br>' . $e("$seg, $type") . '<br>' . $e($addr) . '<br>' . $e($when) . '</p>'
   . bs_lines_table($q) . ($notes ? '<p><b>Notes:</b> ' . nl2br($e($notes)) . '</p>' : '')
   . '<p>' . bs_btn('mailto:' . $email . '?subject=' . rawurlencode("Your BlackSheep booking $ref"), 'Reply to client') . '</p>';
 bs_mail(BS_OWNER_EMAIL, "New booking request $ref · " . bs_money($price['total']) . " · $name", bs_email_shell('New booking request ' . $ref, $own),
@@ -42,4 +43,4 @@ bs_mail(BS_OWNER_EMAIL, "New booking request $ref · " . bs_money($price['total'
 bs_cf_push_booking($b);
 $saved = bs_acc_add_booking($email, ['ref' => $ref, 'created' => time(), 'segment' => $price['segment'], 'type' => $type, 'address' => $addr,
   'date' => $date, 'slot' => $slot, 'status' => 'requested']);
-bs_json(['ok' => true, 'ref' => $ref, 'total' => $price['total'], 'saved_to_account' => $saved]);
+bs_json(['ok' => true, 'ref' => $ref, 'saved_to_account' => $saved]);
