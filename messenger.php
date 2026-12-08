@@ -85,11 +85,20 @@ function m_housekeeping() {
   }
   foreach (glob(m_dir('b') . '/*', GLOB_ONLYDIR) ?: [] as $d) if (is_file("$d/open") && filemtime("$d/open") < time() - 86400) m_blob_drop(basename($d));   // never finished uploading
 }
+/** the messenger id of the author of a live public review posted under their name (signed in, name shown) */
+function m_rev_author($revId) {
+  $dir = dirname(__DIR__) . '/blacksheep-private/viatrix'; if (!is_dir($dir)) $dir = __DIR__ . '/_private/viatrix';
+  if (!is_file("$dir/crowd.sqlite")) return '';
+  try { $db = new PDO("sqlite:$dir/crowd.sqlite"); $q = $db->prepare("SELECT acc, showname, state FROM reviews WHERE id = ?"); $q->execute([$revId]); $r = $q->fetch(PDO::FETCH_ASSOC); }
+  catch (Exception $e) { return ''; }
+  if (!$r || $r['acc'] === '' || (int)$r['showname'] !== 1 || $r['state'] !== 'live') return '';
+  return m_uload(m_uid_of($r['acc'])) ? m_uid_of($r['acc']) : '';
+}
 function m_blob_drop($bid) { $d = m_dir('b') . '/' . m_safe($bid); foreach (glob("$d/*") ?: [] as $f) @unlink($f); @rmdir($d); }
 
 function bs_messenger_api($act, $in, $a) {
   if (mt_rand(1, 30) === 1) m_housekeeping();
-  $me = m_me($a); $uid = $me['uid'];
+  $me = m_me($a); $uid = $me['uid']; $me['find'] = false;
 
   if ($act === 'm_init') {
     if (isset($in['pub'])) { $p = m_safe($in['pub'], 120); if (strlen($p) >= 40) $me['pub'] = $p; }
@@ -97,11 +106,9 @@ function bs_messenger_api($act, $in, $a) {
     m_usave($me);
     bs_json(['ok' => true, 'uid' => $uid, 'pin' => $me['pin'], 'pub' => $me['pub'], 'kb' => $me['kb'], 'find' => (bool)$me['find'], 'name' => $me['name'], 'username' => $me['username'], 'status' => $me['status']]);
   }
-  if ($act === 'm_find') {   // "Let people find me" (off unless the user turns it on)
-    $me['find'] = !empty($in['on']); m_usave($me);
-    $i = m_find_load(); if ($me['find'] && $me['username'] !== '') $i[$uid] = ['u' => mb_strtolower($me['username']), 'n' => $me['name']]; else unset($i[$uid]); m_find_save($i);
-    bs_json(['ok' => true, 'find' => $me['find']]);
-  }
+  // Nick (Dec 8 2026): no username search. Friends are added by PIN or QR code, which only the owner shares,
+  // or with one request from a public review or comment the other person posted with their name shown.
+  if ($act === 'm_find') bs_json(['ok' => true, 'find' => false]);
   if ($act === 'm_status') {
     $clean = function ($s) { $m = in_array($s['mode'] ?? '', ['auto', 'manual', 'off'], true) ? $s['mode'] : 'auto'; return ['mode' => $m, 'text' => bs_clean($s['text'] ?? '', 80)]; };
     if (isset($in['def'])) { $auto = $me['status']['def']['auto'] ?? ''; $at = $me['status']['def']['auto_t'] ?? 0; $me['status']['def'] = $clean($in['def']) + ['auto' => $auto, 'auto_t' => $at]; }
@@ -109,30 +116,30 @@ function bs_messenger_api($act, $in, $a) {
     if (isset($in['auto'])) { $me['status']['def']['auto'] = bs_clean($in['auto'], 80); $me['status']['def']['auto_t'] = time(); }
     m_usave($me); bs_json(['ok' => true, 'status' => $me['status']]);
   }
-  if ($act === 'm_search') {
-    if (!bs_rate_ok('msearch-' . $uid, 30, 600)) bs_json(['error' => 'Too many searches. Please wait a few minutes.'], 429);
-    $q = mb_strtolower(ltrim(bs_clean($in['q'] ?? '', 40), '@')); if (mb_strlen($q) < 3) bs_json(['ok' => true, 'people' => []]);
-    $out = [];
-    foreach (m_find_load() as $id => $r) {
-      if ($id === $uid || mb_strpos($r['u'], $q) !== 0) continue;
-      $o = m_uload($id); if (!$o || empty($o['find']) || m_blocked($o, $uid)) continue;
-      $out[] = m_card($o) + ['state' => $me['contacts'][$id]['s'] ?? '']; if (count($out) >= 10) break;
-    }
-    bs_json(['ok' => true, 'people' => $out]);
-  }
+  if ($act === 'm_search') bs_json(['error' => 'Friends are added with their PIN or QR code.'], 410);
   if ($act === 'm_pin') {
     if (!bs_rate_ok('mpin-' . $uid, 20, 600)) bs_json(['error' => 'Too many tries. Please wait a few minutes.'], 429);
     $pin = strtoupper(m_safe($in['pin'] ?? '', 8)); $id = is_file(m_dir('pin') . "/$pin") ? trim(file_get_contents(m_dir('pin') . "/$pin")) : '';
     $o = $id ? m_uload($id) : null; if (!$o || $id === $uid || m_blocked($o, $uid)) bs_json(['error' => 'No one has that PIN.'], 404);
-    bs_json(['ok' => true, 'person' => m_card($o) + ['state' => $me['contacts'][$id]['s'] ?? '']]);
+    bs_json(['ok' => true, 'person' => m_card($o) + ['state' => $me['contacts'][$id]['s'] ?? '', 'pin' => $pin]]);
   }
   if ($act === 'm_contact') {   // op: req | ok | no | remove | block | unblock
-    $id = m_safe($in['uid'] ?? '', 24); $op = (string)($in['op'] ?? ''); $o = $id && $id !== $uid ? m_uload($id) : null;
+    $id = m_safe($in['uid'] ?? '', 24); $op = (string)($in['op'] ?? '');
+    if ($op === 'req') {   // who: from their PIN, or from a public review they posted under their name
+      $pin = strtoupper(m_safe($in['pin'] ?? '', 8)); $via = (int)($in['rev'] ?? 0); $id = '';
+      if ($pin !== '' && is_file(m_dir('pin') . "/$pin")) $id = trim(file_get_contents(m_dir('pin') . "/$pin"));
+      elseif ($via > 0) { $id = m_rev_author($via); if ($id === '') bs_json(['error' => 'That person can only be added with their PIN or QR code.'], 403); }
+      else bs_json(['error' => 'Friends are added with their PIN or QR code.'], 403);
+    }
+    $o = $id && $id !== $uid ? m_uload($id) : null;
     if (!$o) bs_json(['error' => 'That person is no longer on Viatrix.'], 404);
     $mine = $me['contacts'][$id]['s'] ?? ''; $theirs = $o['contacts'][$uid]['s'] ?? '';
     if ($op === 'req') {
       if (!bs_rate_ok('mreq-' . $uid, 40, 86400)) bs_json(['error' => 'Too many friend requests today.'], 429);
       if ($theirs === 'blocked') bs_json(['ok' => true, 'state' => 'out']);   // quietly: a blocked request never arrives
+      // one request per person, ever (unless they asked you first)
+      if (!empty($me['asked'][$id]) && $mine !== 'in' && $theirs !== 'out') bs_json(['error' => 'You already sent this person a friend request.'], 409);
+      $me['asked'][$id] = time();
       if ($mine === 'in' || $theirs === 'out') { $me['contacts'][$id] = ['s' => 'ok', 't' => time()]; $o['contacts'][$uid] = ['s' => 'ok', 't' => time()]; m_push($id, ['k' => 'contact_ok', 'from' => $uid, 'name' => $me['name']]); }
       elseif ($mine !== 'ok') { $me['contacts'][$id] = ['s' => 'out', 't' => time()]; $o['contacts'][$uid] = ['s' => 'in', 't' => time()]; m_push($id, ['k' => 'contact_req', 'from' => $uid, 'name' => $me['name']]); }
     } elseif ($op === 'ok' && $mine === 'in') { $me['contacts'][$id] = ['s' => 'ok', 't' => time()]; $o['contacts'][$uid] = ['s' => 'ok', 't' => time()]; m_push($id, ['k' => 'contact_ok', 'from' => $uid, 'name' => $me['name']]); }
