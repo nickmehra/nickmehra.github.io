@@ -1,5 +1,5 @@
 <?php
-// Public check for a BlackSheep Nav trip summary: the link printed on the PDF carries the summary's figures and a
+// Public check for a Viatrix trip summary: the link printed on the PDF carries the summary's figures and a
 // signature. If they match, this page shows the original figures; if anything was changed, it says so.
 // Nothing is stored or looked up: the proof is the signature.
 require_once __DIR__ . '/trip-summary.php';
@@ -19,11 +19,11 @@ table{width:100%;border-collapse:collapse;background:#121419;border-radius:14px;
 td{padding:12px 16px;border-bottom:1px solid #22252c;vertical-align:top}td:first-child{font:600 12px/1.6 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#C9A86A;width:34%}
 .s{margin-top:22px}.m{color:#9aa0aa;font-size:14px;margin-top:22px}
 </style></head><body><div class="w">
-<div class="k">BlackSheep Digital Works · BlackSheep Nav</div>
+<div class="k">BlackSheep Digital Works · Viatrix</div>
 <h1>Trip summary verification</h1>
 <?php if (!$t): ?>
 <div class="bad">This summary could not be verified. The link is incomplete, or the summary was changed after it was issued.</div>
-<p class="m">Only the exact figures issued by BlackSheep Nav pass this check. Ask the driver for the original PDF or a fresh summary.</p>
+<p class="m">Only the exact figures issued by Viatrix pass this check. Ask the driver for the original PDF or a fresh summary.</p>
 <?php else: ?>
 <div class="ok">Verified original · code <?= $e(bs_trip_code_id($t['_sig'])) ?> · issued <?= $e(date('M j, Y g:i A T', (int)$t['issued'])) ?></div>
 <p>These are the figures as issued. If a PDF shows anything different, it was changed after it was issued.</p>

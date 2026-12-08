@@ -1,5 +1,5 @@
 <?php
-// BlackSheep Nav: Trusted friends and Follow me (Dec 1 2026). Included from app-api.php after sign-in; not callable directly.
+// Viatrix: Trusted friends and Follow me (Dec 1 2026). Included from app-api.php after sign-in; not callable directly.
 // A trusted friend is another BlackSheep account that approved once, the first time they were added. After that they can
 // follow any trip the driver chooses to share: live position, a pin every 1 km, an alert every 10 km and at arrival, and
 // the trip summary PDF. Alerts go through the BlackSheep app (no texts are sent by the server).
@@ -183,10 +183,10 @@ function bs_follow_api($act, $in, $a, $k) {
     if (!empty($t['pdf']) && !empty($t['mails']) && bs_rate_ok('follow-mail', 200, 3600)) {
       $pdf = base64_decode($t['pdf']);
       foreach (array_slice($t['mails'], 0, 10) as $em) {
-        $inner = '<p>' . htmlspecialchars($who) . ' shared a trip summary with you from BlackSheep Nav' . ($t['dest'] ? ' (to ' . htmlspecialchars($t['dest']) . ')' : '') . '.</p>'
+        $inner = '<p>' . htmlspecialchars($who) . ' shared a trip summary with you from Viatrix' . ($t['dest'] ? ' (to ' . htmlspecialchars($t['dest']) . ')' : '') . '.</p>'
           . '<p>The summary is attached as a PDF. <a href="' . htmlspecialchars($mapUrl) . '" style="color:#9A1219">See the route with every pin</a> (available for 7 days).</p><p style="color:#666;font-size:13px">You received this because ' . htmlspecialchars($who)
           . ' added this email as a trusted friend for trip summaries. To stop, ask them to remove you.</p>';
-        bs_mail($em, "Trip summary from $who", bs_email_shell('Trip summary', $inner), "$who shared a BlackSheep Nav trip summary with you. It's attached as a PDF.\n",
+        bs_mail($em, "Trip summary from $who", bs_email_shell('Trip summary', $inner), "$who shared a Viatrix trip summary with you. It's attached as a PDF.\n",
           ['BlackSheep-Trip-' . date('Y-m-d-Hi') . '.pdf', $pdf], $a['email']);
       }
     }

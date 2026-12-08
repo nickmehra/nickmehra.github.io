@@ -36,7 +36,7 @@ function bs_code_send($email, $purpose = 'booking') {
   if ($purpose === 'studio') {
     $name = 'BlackSheep Studio sign-in code'; $where = 'Enter it in the BlackSheep Studio app to sign in or create your account.';
   } elseif ($purpose === 'nav') {
-    $name = 'BlackSheep Nav sign-in code'; $where = 'Enter it in the BlackSheep Nav app to sign in or create your account.';
+    $name = 'Viatrix sign-in code'; $where = 'Enter it in the Viatrix app to sign in or create your account.';
   } else {
     $name = 'BlackSheep booking code'; $where = 'Enter it on the booking page to continue.';
   }

@@ -1,5 +1,5 @@
 <?php
-// Client accounts (website + BlackSheep Nav app). Not callable directly.
+// Client accounts (website + Viatrix app). Not callable directly.
 // Stored in the private folder outside the public website, each account encrypted (AES-256-GCM via OpenSSL).
 // Collected: first/last name, email, phone, professional title, username, consent record, bookings made while
 // signed in, app device ids (for reminders and arrival alerts) and arrival check-in times. Nothing else.

@@ -1,5 +1,5 @@
 <?php
-// BlackSheep Nav: the route of a shared (Follow me) trip, with a pin every kilometre up to the checkered flag.
+// Viatrix: the route of a shared (Follow me) trip, with a pin every kilometre up to the checkered flag.
 // Linked from the trip summary PDF, its email and the friends' alerts. Available for 7 days after the trip ends.
 require_once __DIR__ . '/bs-lib.php';
 require_once __DIR__ . '/follow.php';
@@ -13,7 +13,7 @@ $pins = $t ? array_map(fn($p) => [(float)$p[0], (float)$p[1], (int)$p[2], date('
 $end = ($t && !empty($t['live'])) ? [(float)$t['live']['lat'], (float)$t['live']['lon']] : null;
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shared trip route | BlackSheep Nav</title>
+<title>Shared trip route | Viatrix</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 html,body{margin:0;height:100%;background:#0A0B0D;color:#EDEBE5;font:17px/1.5 Arial,sans-serif}
@@ -22,9 +22,9 @@ h1{font:normal 24px/1.25 Georgia,serif;margin:6px 0 2px}.m{color:#9aa0aa;font-si
 .none{padding:40px 22px;max-width:620px;margin:auto}
 </style></head><body>
 <?php if (!$t): ?>
-<div class="none"><div class="k">BlackSheep Nav</div><h1>This route is no longer available</h1><p>Shared trip routes are kept for 7 days after the trip ends.</p></div>
+<div class="none"><div class="k">Viatrix</div><h1>This route is no longer available</h1><p>Shared trip routes are kept for 7 days after the trip ends.</p></div>
 <?php else: ?>
-<div class="top"><div class="k">BlackSheep Nav: Follow me</div>
+<div class="top"><div class="k">Viatrix: Follow me</div>
 <h1><?= $e(($t['dest'] ?? '') !== '' ? 'Trip to ' . $t['dest'] : 'Shared trip') ?></h1>
 <div class="m"><?= count($pins) ?> pins, one every kilometre<?= !empty($t['ended']) ? ($t['arrived'] ? ', arrived ' : ', ended ') . $e(date('M j, g:i A', (int)$t['ended'])) : ', still being shared' ?></div></div>
 <div id="map"></div>

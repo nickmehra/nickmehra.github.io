@@ -1,5 +1,5 @@
 <?php
-// API for the BlackSheep Nav app. Sign-in with the same email code as the website (no passwords).
+// API for the Viatrix app. Sign-in with the same email code as the website (no passwords).
 //   GET  app-api.php?challenge                         -> "I'm human" puzzle (solved by the app)
 //   POST {action:"send_code", email, pow}              -> emails a 6-digit code
 //   POST {action:"trip_code", email, pow} / {action:"trip_verify", email, code} -> {token}
@@ -186,10 +186,10 @@ if ($act === 'credit_ticket') {
   if (!openssl_sign($body, $der, bs_cf_key(), OPENSSL_ALGO_SHA256)) bs_json(['error' => 'Please try again.'], 500);
   bs_json(['ok' => true, 'ticket' => bs_b64e($body) . '.' . bs_b64e($der)]);
 }
-// ---- BlackSheep Nav profile and settings backup (Dec 1 2026): username, display picture and the app's settings,
+// ---- Viatrix profile and settings backup (Dec 1 2026): username, display picture and the app's settings,
 // kept with the account so a reinstall comes back exactly as the user had it ----
 if ($act === 'nav_get') bs_json(['ok' => true, 'nav' => $a['nav'] ?? (object)[]]);
-// the trial ended without upgrading: the BlackSheep Nav profile is deleted (the shared booking account itself stays)
+// the trial ended without upgrading: the Viatrix profile is deleted (the shared booking account itself stays)
 if ($act === 'nav_clear') { unset($a['nav']); bs_acc_save($a); bs_json(['ok' => true]); }
 // Trusted friends and Follow me (Dec 1 2026)
 if (in_array($act, ['friends_list', 'friend_invite', 'friend_add_email', 'chat_send', 'chat_list', 'friend_peek', 'friend_accept', 'friend_remove', 'unfollow', 'follow_start', 'follow_update', 'follow_end', 'follow_watch', 'follow_pdf'], true)) {
@@ -246,7 +246,7 @@ if ($act === 'confirm' || $act === 'checkin' || $act === 'checkout' || $act === 
     $at = '';
     if ($eta) { $d = new DateTime('@' . (time() + $eta * 60)); $d->setTimezone(new DateTimeZone('America/Toronto')); $at = $d->format('g:i A'); }
     $msg = $who . ' is on the way to ' . $addr . '.' . ($eta ? " Estimated arrival: about $eta min (around $at)." : '')
-      . ' You can follow them live on the map in BlackSheep Nav about 15 minutes before they arrive.';
+      . ' You can follow them live on the map in Viatrix about 15 minutes before they arrive.';
     $sent = bs_push($c, 'On the way', $msg, ['type' => 'enroute', 'ref' => $ref, 'operator' => $nm]);
     bs_mail($c['email'], 'Your BlackSheep Media Operator is on the way', bs_email_shell('On the way', '<p>Hi ' . htmlspecialchars($c['first']) . ', ' . htmlspecialchars($msg) . '</p>'), "Hi {$c['first']}, $msg\n");
     bs_json(['ok' => true, 'pushed' => $sent]);
@@ -262,7 +262,7 @@ if ($act === 'confirm' || $act === 'checkin' || $act === 'checkout' || $act === 
     // the moment the live view opens (about 15 minutes out), the client gets one alert
     $wasNear = $prev && isset($prev['eta']) && $prev['eta'] <= 900;
     if ($eta !== null && $eta <= 900 && !$wasNear && empty($c['bookings'][$ref]['arrived_at']))
-      bs_push($c, 'About 15 minutes away', $who . ' is about 15 minutes away. Their live location is now visible on your map in BlackSheep Nav.', ['type' => 'near', 'ref' => $ref, 'operator' => $nm]);
+      bs_push($c, 'About 15 minutes away', $who . ' is about 15 minutes away. Their live location is now visible on your map in Viatrix.', ['type' => 'near', 'ref' => $ref, 'operator' => $nm]);
     bs_json(['ok' => true]);
   }
   if ($act === 'checkout') {
