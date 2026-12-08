@@ -233,3 +233,15 @@ html.bsg.bss-on[data-glass] body::before{background:var(--gbase)!important;-webk
 /* Auto is a word, not an icon */
 .bsg-seg button[data-m="auto"]{width:auto;padding:0 12px}
 .bsg-auto{font:700 15px/1 var(--body,Inter,system-ui,sans-serif);letter-spacing:.02em}
+
+/* ---------- smooth scrolling (Dec 7 2026) ----------
+   The room gradient sits on its own fixed layer instead of background-attachment:fixed, which made
+   phones repaint the whole page on every scroll frame. On touch screens the panels drop their live
+   blur (they are already 80%+ opaque, so the look barely changes); the top bar, looks row and dock keep it. */
+html.bsg[data-glass]{background-image:none!important;background-attachment:scroll!important}
+html.bsg[data-glass]::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--gbg);transform:translateZ(0)}
+@media (hover:none),(pointer:coarse){
+  html.bsg.bss-on[data-glass] body *:not(header):not(header *):not(.bss-dock):not(.bss-dock *):not(.bsg-row):not(.bsg-row *):not(.bss-scrim){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html.bsg.bss-on[data-glass] header .bar,html.bsg.bss-on[data-glass] .bss-dock,html.bsg.bss-on[data-glass] .bsg-row .bsg-phone{-webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important}
+  html.bsg.bss-nm body::after{mix-blend-mode:normal!important;opacity:.04!important;transform:translateZ(0)}
+}

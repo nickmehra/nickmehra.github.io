@@ -506,7 +506,7 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;f
 <style>@media (max-width:760px){section:not(.hero){padding-top:48px!important;padding-bottom:48px!important}}</style>
 <style id="gear-css">html{background:var(--bg)}body{background:transparent!important}#gear{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1;pointer-events:none;transition:opacity .5s}</style>
 <link rel="stylesheet" href="css/vf-gallery.css?v=1">
-<link rel="stylesheet" href="/suite/suite.css?v=5"><link rel="stylesheet" href="/suite/glass.css?v=6"><script src="/suite/glass.js?v=5"></script>
+<link rel="stylesheet" href="/suite/suite.css?v=5"><link rel="stylesheet" href="/suite/glass.css?v=7"><script src="/suite/glass.js?v=5"></script>
 </head>
 <body>
 
@@ -1832,6 +1832,8 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;f
     if (!window.THREE) throw new Error('no three');
     renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
   } catch(e){ renderer = null; }
+  // phones with the glass look: the flat gallery instead of the 3D world (keeps scrolling smooth)
+  if (renderer && matchMedia('(hover: none), (pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 700 && document.documentElement.classList.contains('bsg')){ try { renderer.dispose(); } catch(_){} renderer = null; }
   if (!renderer){
     document.body.classList.add('no3d');
     $('ringPrev').hidden = $('ringNext').hidden = $('ringOpen').hidden = true;
@@ -2230,7 +2232,7 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;f
 <script>(function(){var n=document.querySelector('.view-note');if(!n)return;try{if(localStorage.getItem('vn-off')||sessionStorage.getItem('vn-seen')){n.remove();return}}catch(e){}if(!window.matchMedia||!matchMedia('(max-width:760px)').matches){n.remove();return}document.body.appendChild(n);n.hidden=false;try{sessionStorage.setItem('vn-seen','1')}catch(e){}var gone=false;function hide(keep){if(gone)return;gone=true;n.classList.remove('on');if(keep){try{localStorage.setItem('vn-off','1')}catch(e){}}setTimeout(function(){n.remove()},600)}setTimeout(function(){n.classList.add('on')},900);setTimeout(function(){hide(false)},8000);addEventListener('scroll',function(){if(scrollY>240)hide(false)},{passive:true});n.querySelector('.vn-x').addEventListener('click',function(){hide(true)});})();</script>
 <script src="/chat-kb.js?v=3" defer></script><script src="/chat.js?v=2" defer></script>
 <script src="js/navmore.js" defer></script>
-<script src="js/gear-bg.js?v=6" defer></script>
+<script src="js/gear-bg.js?v=7" defer></script>
 <script src="js/vf-gallery.js?v=1" defer></script>
 </body>
 </html>

@@ -223,11 +223,12 @@
     ctx.beginPath(); ctx.ellipse(box.cx, box.cy - box.h * .3, box.w * (.3 + p * 1.6), box.w * (.08 + p * .4), 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   }
 
-  var lastDraw = 0;
+  var lastDraw = 0, lastScroll = 0;
+  if (coarse) addEventListener('scroll', function(){ lastScroll = performance.now(); }, {passive:true});
   function frame(now){
     if (!running) return;
     requestAnimationFrame(frame);
-    if (coarse && now - lastDraw < 33) return;   // phones: 30 fps is plenty for slow motion
+    if (coarse && (now - lastDraw < 33 || now - lastScroll < 220)) return;   // phones: 30 fps, and hold still while the page scrolls
     lastDraw = now;
     var dt = Math.min(.05, (now - last) / 1000); last = now;
     if (!ptr.has || now - ptr.last > 5000){ ptr.tx = .5 + Math.sin(now / 7000) * .15; ptr.ty = .5 + Math.sin(now / 9000) * .1; }
