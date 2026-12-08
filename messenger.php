@@ -41,6 +41,7 @@ function m_me($a) {
   }
   $u['name'] = fl_first($a); $u['username'] = mb_substr((string)($a['nav']['username'] ?? ''), 0, 40);
   $u['ph'] = !empty($a['nav']['photo']) ? substr(md5($a['nav']['photo']), 0, 10) : '';
+  $u['av'] = preg_replace('/[^a-z0-9_]/', '', (string)($a['nav']['avatar'] ?? ''));   // the display picture carries over from the account
   return $u;
 }
 /** what a viewer sees of someone's status: their setting for that chat if they made one, otherwise their default */
@@ -51,7 +52,7 @@ function m_status_for($u, $cid) {
   $auto = $u['status']['def']['auto'] ?? ''; $at = (int)($u['status']['def']['auto_t'] ?? 0);
   return ($auto !== '' && $at > time() - 900) ? mb_substr($auto, 0, 80) : '';
 }
-function m_card($u, $cid = '') { return ['uid' => $u['uid'], 'name' => $u['name'] ?? '', 'username' => $u['username'] ?? '', 'pub' => $u['pub'] ?? '', 'ph' => $u['ph'] ?? '', 'status' => m_status_for($u, $cid)]; }
+function m_card($u, $cid = '') { return ['uid' => $u['uid'], 'name' => $u['name'] ?? '', 'username' => $u['username'] ?? '', 'pub' => $u['pub'] ?? '', 'ph' => $u['ph'] ?? '', 'av' => $u['av'] ?? '', 'status' => m_status_for($u, $cid)]; }
 function m_direct_cid($x, $y) { $p = [$x, $y]; sort($p); return 'd' . substr(hash('sha256', implode('|', $p)), 0, 30); }
 function m_is_contact($u, $other) { return ($u['contacts'][$other]['s'] ?? '') === 'ok'; }
 function m_blocked($u, $other) { return ($u['contacts'][$other]['s'] ?? '') === 'blocked'; }
