@@ -1,0 +1,8 @@
+Options -Indexes
+<IfModule mod_headers.c>
+Header set X-Robots-Tag "noindex, nofollow, noarchive"
+Header set Cache-Control "private, no-store"
+</IfModule>
+<FilesMatch "\.(json|txt|md)$">
+Require all denied
+</FilesMatch>
