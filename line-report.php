@@ -22,6 +22,7 @@ function bs_report_code_send($email) {
 //   POST {action:"contact_code", email, pow} / {action:"contact_verify", email, code} -> {token}
 //   POST {action:"contact_send", email, token?, kind, message, name?} -> {ok}
 function bs_contact_token($email) { return hash_hmac('sha256', 'app-contact|' . strtolower($email), bs_secret()); }
+// Dec 11 2026 (Nick): both emails use the subject "Re: Viatrix" (the app's Contact us shows it with info@BlackSheepdigitalworks.ca)
 function bs_contact_api($act, $in) {
   $email = strtolower(bs_clean($in['email'] ?? '', 120));
   if (!filter_var($email, FILTER_VALIDATE_EMAIL)) bs_json(['error' => 'Please enter a valid email address.'], 422);
@@ -52,11 +53,11 @@ function bs_contact_api($act, $in) {
   if (strlen($msg) < 2) bs_json(['error' => 'Please write your message.'], 422);
   $inner = '<p><b>' . htmlspecialchars($kind) . '</b> from the Viatrix app.</p><p>' . nl2br(htmlspecialchars($msg)) . '</p>'
     . '<p><b>From:</b> ' . htmlspecialchars(($name !== '' ? "$name, " : '') . $email) . '<br>Reply to this email to answer them directly.</p>';
-  if (!bs_mail(BS_OWNER_EMAIL, "Viatrix $kind" . ($name !== '' ? " from $name" : ''), bs_email_shell("Viatrix $kind", $inner), "$kind from $email\n\n$msg\n", null, $email))
+  if (!bs_mail(BS_OWNER_EMAIL, 'Re: Viatrix', bs_email_shell("Viatrix $kind", $inner), "$kind from $email\n\n$msg\n", null, $email))
     bs_json(['error' => 'We could not send your message.'], 500);
   $copy = '<p>Thanks for your message. Here is a copy of what you sent:</p><p><b>' . htmlspecialchars($kind) . '</b></p><p>' . nl2br(htmlspecialchars($msg)) . '</p>'
     . '<p>A reply, if one is needed, will come to this email address.</p>';
-  bs_mail($email, "We got your message: Viatrix $kind", bs_email_shell('Message received', $copy), "Thanks for your message. Copy:\n\n$msg\n");
+  bs_mail($email, 'Re: Viatrix', bs_email_shell('Message received', $copy), "Thanks for your message. Copy:\n\n$msg\n");
   bs_json(['ok' => true]);
 }
 
