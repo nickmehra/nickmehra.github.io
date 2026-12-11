@@ -56,12 +56,12 @@
     {i:'edit',b:'BlackSheep Studio',s:'Photo & video editing app',soon:1},
     {i:'nav',b:'Viatrix',s:'3D navigation and Android Auto',soon:1}]};
   var CFG=NM?{
-    pill:{h:'/#series',t:'Watch the series'},
+    pill:{h:'/story/',t:'Read the story'},
     groups:[{g:'Explore',t:[{h:'/',i:'home',b:'Home',s:'Start here',a:'#F7A440'},{h:'/story/',i:'book',b:'Story',s:'Five chapters, one decision',a:'#F7A440'},
       {h:'/portraits/',i:'img',b:'Portraits',s:'A ring of frames',a:'#F7A440'},{h:'/work/',i:'work',b:'Work',s:'Campaigns & coverage',a:'#F7A440'},
-      {h:'/#series',i:'play',b:'Series',s:'The Black Sheep Journal',a:'#E5484D'},{h:'/journal/',i:'book',b:'Journal',s:'Notes from the restart',a:'#E5484D'},
+      {h:'/journal/',i:'book',b:'Journal',s:'Notes from the restart',a:'#E5484D'},
       {h:'/now/',i:'star',b:'Now',s:'What I am working on',a:'#9AA3AE'},{h:'/contact/',i:'mail',b:'Contact',s:'Say hello',a:'#9AA3AE'}]},SUITE],
-    dock:[{h:'/',i:'home',t:'Home'},{h:'/story/',i:'book',t:'Story'},{h:'/#series',i:'play',t:'Series'},{h:'/journal/',i:'grid',t:'Journal'}]
+    dock:[{h:'/',i:'home',t:'Home'},{h:'/story/',i:'book',t:'Story'},{h:'/journal/',i:'grid',t:'Journal'}]
   }:{
     pill:{h:'/#booking',t:'Book a shoot'},
     groups:[{g:'Book',t:[{h:'/#booking',i:'cal',b:'Book a shoot',s:'Monday to Friday',a:'#E5484D'},{h:'/#contact',i:'mail',b:'Get a quote',s:'Tell us about your project',a:'#E5484D'}]},
