@@ -23,6 +23,16 @@ $hits[] = $now; bs_jwrite($rf, $hits);
 
 $first = '';
 foreach (preg_split('~\R~', $report) as $l) { if (preg_match('~(Exception|Error)\b~', $l)) { $first = bs_clean($l, 120); break; } }
+
+// Dec 20 2026 (Nick: "I'm getting flooded again with these emails"): Google Play's test phones run every uploaded build
+// and send the same crash again and again, across versions. The same crash (its first error line, whatever the version)
+// is now emailed at most once a day; repeats within that day are only counted here, not mailed
+$sf = bs_dir() . '/crash-seen.json';
+$seen = array_filter(bs_jread($sf) ?: [], function ($v) use ($now) { return is_array($v) && ($v['t'] ?? 0) > $now - 86400; });
+$sig = sha1($first !== '' ? $first : mb_substr($report, 0, 200));
+if (isset($seen[$sig])) { $seen[$sig]['n'] = ($seen[$sig]['n'] ?? 0) + 1; bs_jwrite($sf, $seen); bs_json(['ok' => true, 'skipped' => 'repeat']); }
+$seen[$sig] = ['t' => $now, 'n' => 0];
+bs_jwrite($sf, $seen);
 $subject = "Viatrix crash · $ver · " . ($first ?: 'app closed unexpectedly');
 $meta = "App: $app $ver\nPhone: $model\nAndroid: $android\nReceived: " . date('D M j, Y g:i a T') . "\n";
 $inner = '<p><b>Viatrix closed unexpectedly on a phone.</b> The report below is technical only.</p>'
