@@ -24,17 +24,34 @@ $hits[] = $now; bs_jwrite($rf, $hits);
 $first = '';
 foreach (preg_split('~\R~', $report) as $l) { if (preg_match('~(Exception|Error)\b~', $l)) { $first = bs_clean($l, 120); break; } }
 
-// Dec 20 2026 (Nick: "I'm getting flooded again with these emails"): Google Play's test phones run every uploaded build
-// and send the same crash again and again, across versions. The same crash (its first error line, whatever the version)
-// is now emailed at most once a day; repeats within that day are only counted here, not mailed
-$sf = bs_dir() . '/crash-seen.json';
-$seen = array_filter(bs_jread($sf) ?: [], function ($v) use ($now) { return is_array($v) && ($v['t'] ?? 0) > $now - 86400; });
-$sig = sha1($first !== '' ? $first : mb_substr($report, 0, 200));
-if (isset($seen[$sig])) { $seen[$sig]['n'] = ($seen[$sig]['n'] ?? 0) + 1; bs_jwrite($sf, $seen); bs_json(['ok' => true, 'skipped' => 'repeat']); }
-$seen[$sig] = ['t' => $now, 'n' => 0];
-bs_jwrite($sf, $seen);
-$subject = "Viatrix crash · $ver · " . ($first ?: 'app closed unexpectedly');
+// Dec 24 2026 (Nick: "I am still constantly getting flooded with this"): "app closed unexpectedly" reports have no error line, and
+// their first line carries the time and memory sizes, so the once-a-day rule of Dec 20 saw every repeat as a new crash. Now:
+//  - builds before 940 are never emailed (they can only be fixed by updating), nor is Android clearing the app from the background
+//  - the same fault (times, sizes and addresses taken out) is emailed at most once a week
+//  - at most ONE email a day in total, whatever comes in; the next email says how many reports were held back
+// Only fingerprints and counts are kept here, never a report (as the privacy page says).
+const VX_FIRST_BUILD = 940;
+$build = (int)(preg_match('~(\d+)\s*$~', $ver, $m) ? $m[1] : 0);
+$records = preg_match_all('~^=== .*$~m', $report, $mm) ? $mm[0] : [];
+$real = array_filter($records, function ($l) {
+  return !(strpos($l, 'KILLED (low memory)') !== false && preg_match('~importance=(\d+)~', $l, $i) && (int)$i[1] > 125); });
+$ordinary = $records && !$real && $first === '';
+$fault = $first !== '' ? $first : ($real ? preg_replace('~ at .*$~', '', reset($real)) : mb_substr($report, 0, 120));
+$sig = sha1(preg_replace('~0x[0-9a-f]+|\d+~i', '#', $fault));
+$lock = fopen(bs_dir() . '/crash-mail.lock', 'c'); if ($lock) flock($lock, LOCK_EX);
+$sf = bs_dir() . '/crash-mail.json';
+$st = bs_jread($sf) ?: [];
+$st = ['last' => (int)($st['last'] ?? 0), 'held' => (int)($st['held'] ?? 0),
+  'seen' => array_filter((array)($st['seen'] ?? []), function ($t) use ($now) { return $t > $now - 7 * 86400; })];
+$why = $build < VX_FIRST_BUILD ? 'old build' : ($ordinary ? 'ordinary' : (isset($st['seen'][$sig]) ? 'repeat' : ($st['last'] > $now - 86400 ? 'one a day' : '')));
+if ($why !== '') { $st['held']++; bs_jwrite($sf, $st); bs_json(['ok' => true, 'skipped' => $why]); }
+$held = $st['held'];
+$st['seen'][$sig] = $now; $st['last'] = $now; $st['held'] = 0;
+bs_jwrite($sf, $st);
+if ($lock) { flock($lock, LOCK_UN); fclose($lock); }
+$subject = "Viatrix crash · $ver · " . ($first ?: ($real ? trim(preg_replace('~^=== | at .*$~', '', reset($real))) : 'app closed unexpectedly'));
 $meta = "App: $app $ver\nPhone: $model\nAndroid: $android\nReceived: " . date('D M j, Y g:i a T') . "\n";
+if ($held) $meta .= "Held back since the last email: $held (repeats, old builds and ordinary background shutdowns)\n";
 $inner = '<p><b>Viatrix closed unexpectedly on a phone.</b> The report below is technical only.</p>'
   . '<pre style="white-space:pre-wrap;font:12px/1.4 Consolas,monospace;background:#f4f4f2;padding:14px;border-radius:8px">'
   . htmlspecialchars($meta . "\n" . $report, ENT_QUOTES, 'UTF-8') . '</pre>';
